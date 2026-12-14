@@ -257,6 +257,7 @@ async function load(){
 function prep(list){
   list.forEach(it => {
     if (it.stage === 'ready') it.stage = 'edited';
+    if (it.processing) it.processing = String(it.processing).replace(/\s\d{10,}$/, '');
     // Брак: ролик снят/смонтирован, но выкладывать нельзя — нужна пересъёмка (пишется в «Заметках к съёмке»)
     it.defect = /брак|переснять/i.test(String(it.remarks || ''));
     if (!it.url && it.remarks) { const m = String(it.remarks).match(/https?:\/\/[^\s)»"]*(instagram|tiktok|youtu)[^\s)»"]*/i); if (m) { it.url = m[0]; it.urlFromRemarks = true; } }
