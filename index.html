@@ -47,6 +47,7 @@ h1 small{font:300 12px Sora;letter-spacing:.14em;text-transform:uppercase;color:
 .filt{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;color:var(--muted)}
 .filt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filt b{font-weight:500;margin-left:4px}
+.filt i{font-style:normal;opacity:.7;margin-left:4px;font-size:11px}
 .status{font-size:12px;color:var(--muted);margin-left:auto;display:flex;gap:12px;align-items:center}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
 .dot.ro{background:var(--accent)}
@@ -73,7 +74,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .metrics-mini{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;color:var(--muted)}
 .metrics-mini b{color:var(--ink);font-weight:500}
 .stage{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
-.stage.posted,.stage.ready{background:var(--ok-soft);color:var(--ok)}
+.stage.posted,.stage.edited{background:var(--ok-soft);color:var(--ok)}
 .prog{display:flex;gap:3px;margin-top:6px}
 .prog i{flex:1;height:3px;border-radius:2px;background:var(--line)}
 .prog i.on{background:var(--accent)}
@@ -195,14 +196,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbx4QND1iiMv2LVAtqbKrwK0
 
 /* Этапы пути одной идеи. Одна идея = одна строка «Лист1» таблицы. */
 const STAGES = [
-  {id:'idea',   name:'Идея'},
-  {id:'script', name:'Сценарий'},
-  {id:'next',   name:'На съёмку'},
-  {id:'shot',   name:'Снято'},
-  {id:'edited', name:'Смонтировано'},
-  {id:'ready',  name:'Готово'},
-  {id:'posted', name:'Выложено'},
+  {id:'idea',   name:'Идея',         hint:'референс, расшифровка'},
+  {id:'script', name:'Сценарий',     hint:'переписан под Дарью'},
+  {id:'next',   name:'На съёмку',    hint:'отобрано к съёмке'},
+  {id:'shot',   name:'Снято',        hint:'ждёт монтажа'},
+  {id:'edited', name:'Смонтировано', hint:'готово, ждёт публикации'},
+  {id:'posted', name:'Выложено',     hint:'в Instagram'},
 ];
+// «Смонтировано» и «Готово» — один этап. В таблице он ставит обе галочки (F «смонтировано» и G «готово»).
+const SERVER_STAGE = {edited: 'ready'};
 const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
 
 let items = [], query = '', stageFilter = '', view = 'pipe', PASS = '', SHEET_URL = '';
@@ -234,6 +236,7 @@ async function load(){
 // У старых сценариев ссылка на референс записана в «Заметках к съёмке» — показываем её в колонке «Референс»
 function prep(list){
   list.forEach(it => {
+    if (it.stage === 'ready') it.stage = 'edited';
     if (!it.url && it.remarks) { const m = String(it.remarks).match(/https?:\/\/[^\s)»"]*(instagram|tiktok|youtu)[^\s)»"]*/i); if (m) { it.url = m[0]; it.urlFromRemarks = true; } }
   });
   return list;
@@ -263,7 +266,7 @@ function renderBar(){
   const c = id => items.filter(i=>i.stage===id).length;
   $('#bar').innerHTML =
     `<button class="filt ${stageFilter===''?'on':''}" data-s="">Все<b>${items.length}</b></button>` +
-    STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}">${s.name}<b>${c(s.id)}</b></button>`).join('') +
+    STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}">${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
     `<span class="status"><span><span class="dot"></span>Синхронизировано с таблицей</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
   $('#bar').querySelectorAll('.filt').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; render(); });
 }
@@ -310,9 +313,9 @@ function renderPipe(){
       ${cell(idea, cls(it.url||it.note, 0))}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
-      ${cell(src, cls(it.source, 3))}
-      ${cell(reel, cls(it.reelLabel, 4))}
-      ${cell(posted, cls(it.stage==='posted', 6))}
+      ${cell(src, cls(it.source, SI.shot))}
+      ${cell(reel, cls(it.reelLabel, SI.edited))}
+      ${cell(posted, cls(it.stage==='posted', SI.posted))}
     </tr>`;
   }).join('');
   $('#main').innerHTML = `<div class="pipe"><table>
@@ -334,7 +337,7 @@ function renderBoard(){
       if (it.approved && SI[it.stage] <= SI.next) chips.push(`<span class="chip ok">✓ Дарья</span>`);
       return `<div class="card" draggable="true" data-key="${it.key}">${it.screenshot?`<img loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}<div class="t">${esc(it.title)}</div><div class="chips">${chips.join('')}</div></div>`;
     }).join('') : `<div class="emptycol">${s.id==='idea'?'Пришлите ссылку боту<br>@reelgfcbot или «+ Идея»':'Пусто'}</div>`;
-    return `<section class="col" data-stage="${s.id}"><div class="col-h"><h2>${s.name}</h2><span class="n">${list.length}</span></div><div class="cards">${body}</div></section>`;
+    return `<section class="col" data-stage="${s.id}"><div class="col-h"><h2>${s.name}</h2><span class="n">${list.length}</span><span class="muted" style="width:100%;font-size:11px">${s.hint}</span></div><div class="cards">${body}</div></section>`;
   }).join('')}</div>`;
   document.querySelectorAll('.card').forEach(c => {
     c.onclick = () => openCard(c.dataset.key);
@@ -389,7 +392,7 @@ function closeAll(){ ['#drawer','#scrim','#modal'].forEach(s=>$(s).classList.rem
 async function moveTo(it, stage){
   if (it.stage === stage) return;
   const prev = it.stage; it.stage = stage; render(); if ($('#drawer').classList.contains('on')) openCard(it.key);
-  try { await api({action:'setStage', card: it.key, stage}); toast(`«${it.title.slice(0,40)}» → ${STAGES[SI[stage]].name}`); }
+  try { await api({action:'setStage', card: it.key, stage: SERVER_STAGE[stage] || stage}); toast(`«${it.title.slice(0,40)}» → ${STAGES[SI[stage]].name}`); }
   catch(e){ it.stage = prev; render(); toast('Ошибка: '+e.message); }
 }
 
