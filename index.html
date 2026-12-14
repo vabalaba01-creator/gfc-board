@@ -67,6 +67,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .pipe tr.tinted td .muted,.pipe tr.tinted td .add{color:#6f6359}
 .pipe tr.tinted:hover td{filter:brightness(1.03)}
 .pipe tr.tinted td.empty{background:var(--row);background-image:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45))}
+.refm{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.refm span{display:inline-flex;align-items:baseline;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid rgba(42,36,32,.15);font-size:11px;color:#6f6359}
+.refm b{font:italic 600 16px "Playfair Display",serif;color:#2a2420}
 .nextbtn{display:inline-block;margin-top:8px;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(42,36,32,.25);background:rgba(255,255,255,.55);cursor:pointer;color:#2a2420}
 .nextbtn:hover{background:#fff}
 .nextbtn.big{font-size:13px;padding:8px 14px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -302,6 +305,12 @@ function render(){
 }
 
 // Полоска пути: у каждого этапа свой цвет (насыщенный вариант цвета строки), пройденные — яркие, впереди — бледные
+// Метрики референса (чужого рилса): видно издалека, по ним выбираем, что брать в сценарий
+function refMetrics(it){
+  const m = [['refViews','просм.'],['refLikes','лайков'],['refComments','комм.'],['refShares','репостов']]
+    .filter(([k]) => it[k] != null).map(([k,l]) => `<span><b>${fmt(it[k])}</b>${l}</span>`);
+  return m.length ? `<div class="refm" title="Метрики референса">${m.join('')}</div>` : '';
+}
 function prog(it){ const k = SI[it.stage]; return `<div class="prog">${STAGES.map((s,i)=>`<span class="${i<=k?'on':''} ${i===k?'cur':''}" style="--bar:${s.bar}" title="${s.name} — ${s.hint}"><i></i><em>${s.short}</em></span>`).join('')}</div>`; }
 
 function renderPipe(){
@@ -343,7 +352,7 @@ function renderPipe(){
     const nx = STAGES[k(it)].next;
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
       <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
-          <div class="idea-t">${esc(it.title)}</div><div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}</td>
+          <div class="idea-t">${esc(it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0))}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
@@ -370,7 +379,7 @@ function openCard(key){
   const txt = s => s ? `<div class="txt">${esc(s)}</div>` : '<div class="muted">—</div>';
   const nx = STAGES[cur].next;
   let html = `<div class="stepper">${steps}</div>${nx && !it.defect?`<div style="margin:10px 0"><button class="nextbtn big" id="dNext">${nx}</button></div>`:''}${it.defect?'<div class="defect" style="margin:6px 0">⚠️ Брак — переснять, не выкладывать (см. заметки к съёмке)</div>':''}<div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
-  html += sec(1, 'Референс',
+  html += sec(1, 'Референс', refMetrics(it) +
     (it.url?`<div class="links"><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a></div>`:'<div class="muted">Нет ссылки на референс</div>') +
     (it.who?`<div class="muted">Прислал(а): ${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:'') +
     (it.screenshot?`<img src="${esc(it.screenshot)}" alt="">`:'') +
