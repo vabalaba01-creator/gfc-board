@@ -175,7 +175,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <header>
   <h1>Контент-доска <small>Global Female Club</small></h1>
   <div class="tools">
-    <div class="seg" id="viewSeg"><button data-v="pipe" class="on">Конвейер</button><button data-v="board">Доска</button></div>
     <input class="search" id="q" placeholder="Поиск…" autocomplete="off">
     <button class="btn" id="reload" title="Обновить">↻</button>
     <button class="btn primary" id="addBtn">+ Идея</button>
@@ -225,11 +224,11 @@ const rowColor = it => it.defect ? DEFECT_COLOR : STAGES[SI[it.stage]].color;
 const SERVER_STAGE = {edited: 'ready'};
 const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
 
-let items = [], query = '', stageFilter = '', view = 'pipe', PASS = '', SHEET_URL = '';
+let items = [], query = '', stageFilter = '', PASS = '', SHEET_URL = '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => { n=+n; return n>=1e6 ? (n/1e6).toFixed(1).replace('.0','')+' млн' : n>=1e3 ? (n/1e3).toFixed(1).replace('.0','')+'K' : String(n); };
-try { PASS = localStorage.getItem('gfc-pass') || ''; view = localStorage.getItem('gfc-view') || 'pipe'; } catch(e){}
+try { PASS = localStorage.getItem('gfc-pass') || ''; } catch(e){}
 
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2600); }
 
@@ -299,8 +298,7 @@ function renderBar(){
 
 function render(){
   renderBar();
-  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
-  if (view === 'pipe') renderPipe(); else renderBoard();
+  renderPipe();
 }
 
 // Полоска пути: у каждого этапа свой цвет (насыщенный вариант цвета строки), пройденные — яркие, впереди — бледные
@@ -362,34 +360,6 @@ function renderPipe(){
   $('#main').querySelectorAll('.nextbtn[data-next]').forEach(b => b.onclick = e => { e.stopPropagation(); goNext(b.dataset.next); });
 }
 
-function renderBoard(){
-  const vis = items.filter(match);
-  $('#main').innerHTML = `<div class="board">${STAGES.map(s => {
-    const list = order(vis.filter(i => i.stage === s.id));
-    const body = list.length ? list.map(it => {
-      const chips = [];
-      if (it.reelNo) chips.push(`<span class="chip">Ролик ${it.reelNo}</span>`);
-      chips.push(`<span class="chip">стр. ${it.row}</span>`);
-      if (it.processing==='нужен файл') chips.push(`<span class="chip warn">нужно видео</span>`);
-      if (it.defect) chips.push(`<span class="chip warn">⚠️ брак — переснять</span>`);
-      if (it.approved && SI[it.stage] <= SI.next) chips.push(`<span class="chip ok">✓ Дарья</span>`);
-      return `<div class="card" draggable="true" data-key="${it.key}" style="background:${rowColor(it)};color:#2a2420">${it.screenshot?`<img loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}<div class="t">${esc(it.title)}</div><div class="chips">${chips.join('')}</div></div>`;
-    }).join('') : `<div class="emptycol">${s.id==='idea'?'Пришлите ссылку боту<br>@reelgfcbot или «+ Идея»':'Пусто'}</div>`;
-    return `<section class="col" data-stage="${s.id}"><div class="col-h"><h2>${s.name}</h2><span class="n">${list.length}</span><span class="muted" style="width:100%;font-size:11px">${s.hint}</span></div><div class="cards">${body}</div></section>`;
-  }).join('')}</div>`;
-  document.querySelectorAll('.card').forEach(c => {
-    c.onclick = () => openCard(c.dataset.key);
-    c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.key); c.classList.add('dragging'); };
-    c.ondragend = () => c.classList.remove('dragging');
-  });
-  document.querySelectorAll('.col').forEach(col => {
-    col.ondragover = e => { e.preventDefault(); col.classList.add('over'); };
-    col.ondragleave = () => col.classList.remove('over');
-    col.ondrop = e => { e.preventDefault(); col.classList.remove('over');
-      const it = items.find(i => i.key === e.dataTransfer.getData('text/plain')); if (it) moveTo(it, col.dataset.stage); };
-  });
-}
-
 /* ===== Карточка: весь путь одной идеи ===== */
 function openCard(key){
   const it = items.find(i => i.key === key); if (!it) return;
@@ -443,7 +413,6 @@ async function moveTo(it, stage){
 /* ===== События ===== */
 $('#q').oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
 $('#reload').onclick = load;
-document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => { view = b.dataset.v; try { localStorage.setItem('gfc-view', view); } catch(e){} render(); });
 $('#dClose').onclick = closeAll; $('#scrim').onclick = closeAll;
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeAll(); });
 $('#addBtn').onclick = () => { $('#modal').classList.add('on'); $('#scrim').classList.add('on'); $('#mUrl').focus();
