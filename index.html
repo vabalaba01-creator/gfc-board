@@ -410,7 +410,10 @@ function closeAll(){ ['#drawer','#scrim','#modal'].forEach(s=>$(s).classList.rem
 
 function goNext(key){
   const it = items.find(i => i.key === key); if (!it) return;
-  const k = SI[it.stage]; if (k < STAGES.length - 1) moveTo(it, STAGES[k + 1].id);
+  const k = SI[it.stage]; if (k >= STAGES.length - 1) return;
+  const to = STAGES[k + 1];
+  if (!confirm(`Перевести «${it.title.slice(0, 60)}» в этап «${to.name}»?`)) return;
+  moveTo(it, to.id);
 }
 async function moveTo(it, stage){
   if (it.stage === stage) return;
