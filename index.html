@@ -89,7 +89,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .pipe td.cur{box-shadow:inset 0 -2px 0 var(--accent)}
 .idea-t{font-weight:500;font-size:13px;line-height:1.35;margin:6px 0 4px}
 .clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
-.thumb{width:64px;height:84px;object-fit:cover;border-radius:6px;float:left;margin:0 10px 4px 0;background:var(--accent-soft)}
+.thumb{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:6px;background:var(--accent-soft)}
+.pipe td.refcell{width:190px;min-width:190px;max-width:190px}
+.pipe td.refcell .cell-link{display:block;max-width:100%}
 .cell-link{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
 .add{color:var(--muted);font-size:12px}
 .metrics-mini{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;color:var(--muted)}
@@ -350,7 +352,7 @@ function renderPipe(){
   function rowHTML(it){
     // 1. Идея / референс
     const idea = it.url || it.screenshot || it.note
-      ? `${it.screenshot?`<img class="thumb" loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}${it.url?`<a class="cell-link" href="${esc(it.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(it.url.replace(/^https?:\/\/(www\.)?/,''))}</a>`:''}${it.note?`<div class="clamp">${esc(it.note)}</div>`:''}${it.who?`<div class="muted">${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:''}`
+      ? `${it.screenshot?`<img class="thumb" loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}${it.url?`<a class="cell-link" href="${esc(it.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(it.url)}">${esc(it.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\?.*$/,''))} ↗</a>`:''}${it.note?`<div class="clamp">${esc(it.note)}</div>`:''}${it.who?`<div class="muted">${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:''}`
       : none('нет референса');
     // 2. Расшифровка
     const tr = it.transcript ? `<div class="clamp">${esc(it.transcript)}</div>`
@@ -374,7 +376,7 @@ function renderPipe(){
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
       <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
           <div class="idea-t">${esc(it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}</td>
-      ${cell(idea, cls(it.url||it.note, 0))}
+      ${cell(idea, cls(it.url||it.note, 0) + ' refcell')}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
       ${cell(src, cls(it.source, SI.shot))}
