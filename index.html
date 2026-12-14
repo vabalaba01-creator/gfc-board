@@ -59,6 +59,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .pipe th{position:sticky;top:0;z-index:2;background:var(--bg);text-align:left;font:600 10.5px Sora;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .pipe th small{display:block;font:400 10px Sora;letter-spacing:0;text-transform:none;margin-top:2px}
 .pipe td{vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper);font-size:12.5px;line-height:1.5}
+.pipe tr.grp td{position:sticky;left:0;background:var(--bg);font:italic 500 17px "Playfair Display",serif;padding:16px 12px 8px;border-bottom:1px solid var(--line);cursor:default}
+.pipe tr.grp td .muted{font:400 12px Sora,sans-serif}
+.pipe tr.grp .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .pipe tr.tinted td{background:var(--row);color:#2a2420}
 .pipe tr.tinted td a{color:#7a4f37}
 .pipe tr.tinted td .muted,.pipe tr.tinted td .add{color:#6f6359}
@@ -269,21 +272,27 @@ async function tryPass(){
 
 /* ===== Отрисовка ===== */
 function match(it){
-  if (stageFilter && it.stage !== stageFilter) return false;
+  if (stageFilter === 'defect') { if (!it.defect) return false; }
+  else if (stageFilter && (it.stage !== stageFilter || it.defect)) return false;
   if (!query) return true;
   const hay = [it.title,it.script,it.caption,it.remarks,it.transcript,it.reelLabel,it.who,it.note,it.num,it.url].join(' ').toLowerCase();
   return query.split(/\s+/).every(w => hay.includes(w));
 }
+// Сверху вниз по пути: идеи → сценарии → на съёмку → снято → смонтировано → выложено, в самом низу брак.
+// Внутри этапа: свежие идеи сверху, остальное по номеру строки.
 function order(list){
-  // свежие идеи сверху, дальше по номеру строки
-  return list.slice().sort((a,b) => (a.defect - b.defect) || (b.kind==='idea') - (a.kind==='idea') || (a.kind==='idea' ? String(b.key).localeCompare(String(a.key)) : a.row - b.row));
+  return list.slice().sort((a,b) => (a.defect - b.defect) || (SI[a.stage] - SI[b.stage]) ||
+    (b.kind==='idea') - (a.kind==='idea') || (a.kind==='idea' && b.kind==='idea' ? String(b.key).localeCompare(String(a.key)) : a.row - b.row));
 }
+const groupOf = it => it.defect ? 'defect' : it.stage;
 
 function renderBar(){
-  const c = id => items.filter(i=>i.stage===id).length;
+  const c = id => items.filter(i=>i.stage===id && !i.defect).length;
+  const nd = items.filter(i=>i.defect).length;
   $('#bar').innerHTML =
     `<button class="filt ${stageFilter===''?'on':''}" data-s="">Все<b>${items.length}</b></button>` +
     STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}"><span class="sw" style="background:${s.bar}"></span>${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
+    (nd ? `<button class="filt ${stageFilter==='defect'?'on':''}" data-s="defect" title="брак — переснять, не выкладывать"><span class="sw" style="background:#C0504D"></span>Брак<b>${nd}</b></button>` : '') +
     `<span class="status"><span><span class="dot"></span>Синхронизировано с таблицей</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
   $('#bar').querySelectorAll('.filt').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; render(); });
 }
@@ -302,7 +311,15 @@ function renderPipe(){
   const k = it => SI[it.stage];
   const cell = (inner, cls='') => `<td class="${cls}">${inner}</td>`;
   const none = (txt='—') => `<span class="add">${txt}</span>`;
+  let lastGroup = null;
+  const counts = {}; list.forEach(it => counts[groupOf(it)] = (counts[groupOf(it)]||0) + 1);
   const rows = list.map(it => {
+    const g = groupOf(it), st = it.defect ? null : STAGES[SI[it.stage]];
+    const head = g === lastGroup ? '' : `<tr class="grp"><td colspan="7"><span class="sw" style="background:${st ? st.bar : '#C0504D'}"></span>${st ? st.name : '⚠️ Брак — переснять'}<span class="muted"> · ${st ? st.hint : 'не выкладывать'} · ${counts[g]}</span></td></tr>`;
+    lastGroup = g;
+    return head + rowHTML(it);
+  }).join('');
+  function rowHTML(it){
     // 1. Идея / референс
     const idea = it.url || it.screenshot || it.note
       ? `${it.screenshot?`<img class="thumb" loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}${it.url?`<a class="cell-link" href="${esc(it.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(it.url.replace(/^https?:\/\/(www\.)?/,''))}</a>`:''}${it.note?`<div class="clamp">${esc(it.note)}</div>`:''}${it.who?`<div class="muted">${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:''}`
@@ -336,7 +353,7 @@ function renderPipe(){
       ${cell(reel, cls(it.reelLabel, SI.edited))}
       ${cell(posted, cls(it.stage==='posted', SI.posted))}
     </tr>`;
-  }).join('');
+  }
   $('#main').innerHTML = `<div class="pipe"><table>
     <thead><tr><th>Идея<small>этап и путь</small></th><th>1 · Референс<small>ссылка, скрин, почему</small></th><th>2 · Расшифровка<small>текст референса</small></th>
     <th>3 · Сценарий<small>переписан под Дарью</small></th><th>4 · Исходник<small>съёмка</small></th><th>5 · Готовый ролик<small>на Диске</small></th><th>6 · Выложено<small>и метрики</small></th></tr></thead>
