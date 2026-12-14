@@ -71,7 +71,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .pipe tr{cursor:pointer}
 .pipe td:first-child,.pipe th:first-child{position:sticky;left:0;z-index:1}
 .pipe th:first-child{z-index:3}
-.pipe td:first-child{background:var(--card);border-right:1px solid var(--line);width:250px;min-width:250px}
+.pipe td:first-child{background:var(--card);border-right:1px solid var(--line);width:320px;min-width:320px}
 .pipe td.empty{background:var(--empty);color:var(--muted)}
 .pipe td.cur{box-shadow:inset 0 -2px 0 var(--accent)}
 .idea-t{font-weight:500;font-size:13px;line-height:1.35;margin:6px 0 4px}
@@ -84,9 +84,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .stage{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
 .defect{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);margin-top:4px}
 .stage.posted,.stage.edited{background:var(--ok-soft);color:var(--ok)}
-.prog{display:flex;gap:3px;margin-top:6px}
-.prog i{flex:1;height:3px;border-radius:2px;background:var(--line)}
-.prog i.on{background:var(--accent)}
+.prog{display:flex;gap:2px;margin-top:8px}
+.prog span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.prog i{height:5px;border-radius:3px;background:var(--bar);opacity:.28}
+.prog .on i{opacity:1}
+.prog em{font:400 9px/1.1 Sora,sans-serif;letter-spacing:-.03em;font-style:normal;color:#6f6359;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}
+.prog .cur em{font-weight:600;opacity:1;color:#2a2420}
 
 /* ===== Доска ===== */
 .board{flex:1;display:flex;gap:14px;overflow-x:auto;padding:4px 24px 24px;scroll-snap-type:x proximity}
@@ -206,12 +209,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbx4QND1iiMv2LVAtqbKrwK0
 /* Этапы пути одной идеи. Одна идея = одна строка «Лист1» таблицы. */
 // Три семейства цветов (как в таблице): подготовка — песочный, производство — шалфей, публикация — серо-голубой
 const STAGES = [
-  {id:'idea',   name:'Идея',         hint:'референс, расшифровка',   color:'#F7EEDF', next:'Сценарий готов → в работу'},
-  {id:'script', name:'Сценарий',     hint:'готов к съёмке',          color:'#EFD9B4', next:'Отобрать на съёмку →'},
-  {id:'next',   name:'На съёмку',    hint:'отобрано к съёмке',       color:'#E5C38D', next:'Снято →'},
-  {id:'shot',   name:'Снято',        hint:'ждёт монтажа',            color:'#DCE8D2', next:'Смонтировано →'},
-  {id:'edited', name:'Смонтировано', hint:'готово, ждёт публикации', color:'#B9D3A8', next:'Выложено →'},
-  {id:'posted', name:'Выложено',     hint:'в Instagram',             color:'#C9D8E6'},
+  {id:'idea',   name:'Идея',         short:'Идея',     bar:'#E3CBA4', hint:'референс, расшифровка',   color:'#F7EEDF', next:'Сценарий готов → в работу'},
+  {id:'script', name:'Сценарий',     short:'Сценарий', bar:'#D2A867', hint:'готов к съёмке',          color:'#EFD9B4', next:'Отобрать на съёмку →'},
+  {id:'next',   name:'На съёмку',    short:'Съёмка',   bar:'#B5823F', hint:'отобрано к съёмке',       color:'#E5C38D', next:'Снято →'},
+  {id:'shot',   name:'Снято',        short:'Снято',    bar:'#9DC08C', hint:'ждёт монтажа',            color:'#DCE8D2', next:'Смонтировано →'},
+  {id:'edited', name:'Смонтировано', short:'Монтаж',   bar:'#5F8F4E', hint:'готово, ждёт публикации', color:'#B9D3A8', next:'Выложено →'},
+  {id:'posted', name:'Выложено',     short:'Выложено', bar:'#7E9FC0', hint:'в Instagram',             color:'#C9D8E6'},
 ];
 const DEFECT_COLOR = '#EA9999';
 const rowColor = it => it.defect ? DEFECT_COLOR : STAGES[SI[it.stage]].color;
@@ -280,7 +283,7 @@ function renderBar(){
   const c = id => items.filter(i=>i.stage===id).length;
   $('#bar').innerHTML =
     `<button class="filt ${stageFilter===''?'on':''}" data-s="">Все<b>${items.length}</b></button>` +
-    STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}"><span class="sw" style="background:${s.color}"></span>${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
+    STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}"><span class="sw" style="background:${s.bar}"></span>${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
     `<span class="status"><span><span class="dot"></span>Синхронизировано с таблицей</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
   $('#bar').querySelectorAll('.filt').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; render(); });
 }
@@ -291,7 +294,8 @@ function render(){
   if (view === 'pipe') renderPipe(); else renderBoard();
 }
 
-function prog(it){ const k = SI[it.stage]; return `<div class="prog">${STAGES.map((s,i)=>`<i class="${i<=k?'on':''}" title="${s.name}"></i>`).join('')}</div>`; }
+// Полоска пути: у каждого этапа свой цвет (насыщенный вариант цвета строки), пройденные — яркие, впереди — бледные
+function prog(it){ const k = SI[it.stage]; return `<div class="prog">${STAGES.map((s,i)=>`<span class="${i<=k?'on':''} ${i===k?'cur':''}" style="--bar:${s.bar}" title="${s.name} — ${s.hint}"><i></i><em>${s.short}</em></span>`).join('')}</div>`; }
 
 function renderPipe(){
   const list = order(items.filter(match));
