@@ -74,6 +74,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .metrics-mini{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;color:var(--muted)}
 .metrics-mini b{color:var(--ink);font-weight:500}
 .stage{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.defect{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);margin-top:4px}
 .stage.posted,.stage.edited{background:var(--ok-soft);color:var(--ok)}
 .prog{display:flex;gap:3px;margin-top:6px}
 .prog i{flex:1;height:3px;border-radius:2px;background:var(--line)}
@@ -237,6 +238,8 @@ async function load(){
 function prep(list){
   list.forEach(it => {
     if (it.stage === 'ready') it.stage = 'edited';
+    // Брак: ролик снят/смонтирован, но выкладывать нельзя — нужна пересъёмка (пишется в «Заметках к съёмке»)
+    it.defect = /брак|переснять/i.test(String(it.remarks || ''));
     if (!it.url && it.remarks) { const m = String(it.remarks).match(/https?:\/\/[^\s)»"]*(instagram|tiktok|youtu)[^\s)»"]*/i); if (m) { it.url = m[0]; it.urlFromRemarks = true; } }
   });
   return list;
@@ -259,7 +262,7 @@ function match(it){
 }
 function order(list){
   // свежие идеи сверху, дальше по номеру строки
-  return list.slice().sort((a,b) => (b.kind==='idea') - (a.kind==='idea') || (a.kind==='idea' ? String(b.key).localeCompare(String(a.key)) : a.row - b.row));
+  return list.slice().sort((a,b) => (a.defect - b.defect) || (b.kind==='idea') - (a.kind==='idea') || (a.kind==='idea' ? String(b.key).localeCompare(String(a.key)) : a.row - b.row));
 }
 
 function renderBar(){
@@ -309,7 +312,7 @@ function renderPipe(){
     const cls = (has, stageIdx) => (has ? '' : 'empty') + (k(it) === stageIdx ? ' cur' : '');
     return `<tr data-key="${it.key}">
       <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
-          <div class="idea-t">${esc(it.title)}</div><div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${prog(it)}</td>
+          <div class="idea-t">${esc(it.title)}</div><div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}</td>
       ${cell(idea, cls(it.url||it.note, 0))}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
@@ -334,6 +337,7 @@ function renderBoard(){
       if (it.reelNo) chips.push(`<span class="chip">Ролик ${it.reelNo}</span>`);
       chips.push(`<span class="chip">стр. ${it.row}</span>`);
       if (it.processing==='нужен файл') chips.push(`<span class="chip warn">нужно видео</span>`);
+      if (it.defect) chips.push(`<span class="chip warn">⚠️ брак — переснять</span>`);
       if (it.approved && SI[it.stage] <= SI.next) chips.push(`<span class="chip ok">✓ Дарья</span>`);
       return `<div class="card" draggable="true" data-key="${it.key}">${it.screenshot?`<img loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}<div class="t">${esc(it.title)}</div><div class="chips">${chips.join('')}</div></div>`;
     }).join('') : `<div class="emptycol">${s.id==='idea'?'Пришлите ссылку боту<br>@reelgfcbot или «+ Идея»':'Пусто'}</div>`;
@@ -360,7 +364,7 @@ function openCard(key){
   const steps = STAGES.map((s,i)=>`<button class="step ${i<cur?'done':i===cur?'cur':''}" data-stage="${s.id}">${s.name}</button>`).join('');
   const sec = (n, h, inner) => `<div class="sec"><h4><span class="n">${n}</span>${h}</h4>${inner}</div>`;
   const txt = s => s ? `<div class="txt">${esc(s)}</div>` : '<div class="muted">—</div>';
-  let html = `<div class="stepper">${steps}</div><div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
+  let html = `<div class="stepper">${steps}</div>${it.defect?'<div class="defect" style="margin:6px 0">⚠️ Брак — переснять, не выкладывать (см. заметки к съёмке)</div>':''}<div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
   html += sec(1, 'Референс',
     (it.url?`<div class="links"><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a></div>`:'<div class="muted">Нет ссылки на референс</div>') +
     (it.who?`<div class="muted">Прислал(а): ${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:'') +
