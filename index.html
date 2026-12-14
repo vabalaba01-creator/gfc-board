@@ -59,7 +59,15 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .pipe th{position:sticky;top:0;z-index:2;background:var(--bg);text-align:left;font:600 10.5px Sora;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .pipe th small{display:block;font:400 10px Sora;letter-spacing:0;text-transform:none;margin-top:2px}
 .pipe td{vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper);font-size:12.5px;line-height:1.5}
-.pipe tr:hover td{background:var(--card)}
+.pipe tr.tinted td{background:var(--row);color:#2a2420}
+.pipe tr.tinted td a{color:#7a4f37}
+.pipe tr.tinted td .muted,.pipe tr.tinted td .add{color:#6f6359}
+.pipe tr.tinted:hover td{filter:brightness(1.03)}
+.pipe tr.tinted td.empty{background:var(--row);background-image:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45))}
+.nextbtn{display:inline-block;margin-top:8px;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(42,36,32,.25);background:rgba(255,255,255,.55);cursor:pointer;color:#2a2420}
+.nextbtn:hover{background:#fff}
+.nextbtn.big{font-size:13px;padding:8px 14px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filt .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;border:1px solid rgba(0,0,0,.12)}
 .pipe tr{cursor:pointer}
 .pipe td:first-child,.pipe th:first-child{position:sticky;left:0;z-index:1}
 .pipe th:first-child{z-index:3}
@@ -196,14 +204,17 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 const API_URL = 'https://script.google.com/macros/s/AKfycbx4QND1iiMv2LVAtqbKrwK0En5CFFc12cI5NeF7206nvjHIuYOi0yKF4_mdzq3XBQ-k/exec';
 
 /* Этапы пути одной идеи. Одна идея = одна строка «Лист1» таблицы. */
+// Три семейства цветов (как в таблице): подготовка — песочный, производство — шалфей, публикация — серо-голубой
 const STAGES = [
-  {id:'idea',   name:'Идея',         hint:'референс, расшифровка'},
-  {id:'script', name:'Сценарий',     hint:'переписан под Дарью'},
-  {id:'next',   name:'На съёмку',    hint:'отобрано к съёмке'},
-  {id:'shot',   name:'Снято',        hint:'ждёт монтажа'},
-  {id:'edited', name:'Смонтировано', hint:'готово, ждёт публикации'},
-  {id:'posted', name:'Выложено',     hint:'в Instagram'},
+  {id:'idea',   name:'Идея',         hint:'референс, расшифровка',   color:'#F7EEDF', next:'Сценарий готов → в работу'},
+  {id:'script', name:'Сценарий',     hint:'готов к съёмке',          color:'#EFD9B4', next:'Отобрать на съёмку →'},
+  {id:'next',   name:'На съёмку',    hint:'отобрано к съёмке',       color:'#E5C38D', next:'Снято →'},
+  {id:'shot',   name:'Снято',        hint:'ждёт монтажа',            color:'#DCE8D2', next:'Смонтировано →'},
+  {id:'edited', name:'Смонтировано', hint:'готово, ждёт публикации', color:'#B9D3A8', next:'Выложено →'},
+  {id:'posted', name:'Выложено',     hint:'в Instagram',             color:'#C9D8E6'},
 ];
+const DEFECT_COLOR = '#EA9999';
+const rowColor = it => it.defect ? DEFECT_COLOR : STAGES[SI[it.stage]].color;
 // «Смонтировано» и «Готово» — один этап. В таблице он ставит обе галочки (F «смонтировано» и G «готово»).
 const SERVER_STAGE = {edited: 'ready'};
 const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
@@ -269,7 +280,7 @@ function renderBar(){
   const c = id => items.filter(i=>i.stage===id).length;
   $('#bar').innerHTML =
     `<button class="filt ${stageFilter===''?'on':''}" data-s="">Все<b>${items.length}</b></button>` +
-    STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}">${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
+    STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}"><span class="sw" style="background:${s.color}"></span>${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
     `<span class="status"><span><span class="dot"></span>Синхронизировано с таблицей</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
   $('#bar').querySelectorAll('.filt').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; render(); });
 }
@@ -310,9 +321,10 @@ function renderPipe(){
          <div class="metrics-mini">${[['views','👁'],['likes','♡'],['comments','💬'],['shares','↗']].map(([f,l])=>`<span>${l} <b>${it[f]!=null?fmt(it[f]):'—'}</b></span>`).join('')}</div>`
       : none();
     const cls = (has, stageIdx) => (has ? '' : 'empty') + (k(it) === stageIdx ? ' cur' : '');
-    return `<tr data-key="${it.key}">
+    const nx = STAGES[k(it)].next;
+    return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
       <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
-          <div class="idea-t">${esc(it.title)}</div><div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}</td>
+          <div class="idea-t">${esc(it.title)}</div><div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0))}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
@@ -326,6 +338,7 @@ function renderPipe(){
     <th>3 · Сценарий<small>переписан под Дарью</small></th><th>4 · Исходник<small>съёмка</small></th><th>5 · Готовый ролик<small>на Диске</small></th><th>6 · Выложено<small>и метрики</small></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="7" class="empty">Ничего не найдено</td></tr>'}</tbody></table></div>`;
   $('#main').querySelectorAll('tbody tr[data-key]').forEach(tr => tr.onclick = () => openCard(tr.dataset.key));
+  $('#main').querySelectorAll('.nextbtn[data-next]').forEach(b => b.onclick = e => { e.stopPropagation(); goNext(b.dataset.next); });
 }
 
 function renderBoard(){
@@ -339,7 +352,7 @@ function renderBoard(){
       if (it.processing==='нужен файл') chips.push(`<span class="chip warn">нужно видео</span>`);
       if (it.defect) chips.push(`<span class="chip warn">⚠️ брак — переснять</span>`);
       if (it.approved && SI[it.stage] <= SI.next) chips.push(`<span class="chip ok">✓ Дарья</span>`);
-      return `<div class="card" draggable="true" data-key="${it.key}">${it.screenshot?`<img loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}<div class="t">${esc(it.title)}</div><div class="chips">${chips.join('')}</div></div>`;
+      return `<div class="card" draggable="true" data-key="${it.key}" style="background:${rowColor(it)};color:#2a2420">${it.screenshot?`<img loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}<div class="t">${esc(it.title)}</div><div class="chips">${chips.join('')}</div></div>`;
     }).join('') : `<div class="emptycol">${s.id==='idea'?'Пришлите ссылку боту<br>@reelgfcbot или «+ Идея»':'Пусто'}</div>`;
     return `<section class="col" data-stage="${s.id}"><div class="col-h"><h2>${s.name}</h2><span class="n">${list.length}</span><span class="muted" style="width:100%;font-size:11px">${s.hint}</span></div><div class="cards">${body}</div></section>`;
   }).join('')}</div>`;
@@ -364,7 +377,8 @@ function openCard(key){
   const steps = STAGES.map((s,i)=>`<button class="step ${i<cur?'done':i===cur?'cur':''}" data-stage="${s.id}">${s.name}</button>`).join('');
   const sec = (n, h, inner) => `<div class="sec"><h4><span class="n">${n}</span>${h}</h4>${inner}</div>`;
   const txt = s => s ? `<div class="txt">${esc(s)}</div>` : '<div class="muted">—</div>';
-  let html = `<div class="stepper">${steps}</div>${it.defect?'<div class="defect" style="margin:6px 0">⚠️ Брак — переснять, не выкладывать (см. заметки к съёмке)</div>':''}<div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
+  const nx = STAGES[cur].next;
+  let html = `<div class="stepper">${steps}</div>${nx && !it.defect?`<div style="margin:10px 0"><button class="nextbtn big" id="dNext">${nx}</button></div>`:''}${it.defect?'<div class="defect" style="margin:6px 0">⚠️ Брак — переснять, не выкладывать (см. заметки к съёмке)</div>':''}<div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
   html += sec(1, 'Референс',
     (it.url?`<div class="links"><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a></div>`:'<div class="muted">Нет ссылки на референс</div>') +
     (it.who?`<div class="muted">Прислал(а): ${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:'') +
@@ -384,6 +398,7 @@ function openCard(key){
     (it.stage==='posted' ? `<div class="metrics">${m}</div>` + (it.postedDate?`<div class="muted" style="margin-top:8px">Вышел ${esc(it.postedDate)}</div>`:'') : '<div class="muted">Ещё не выложено</div>'));
   $('#dBody').innerHTML = html;
   $('#dBody').querySelectorAll('.step').forEach(b => b.onclick = () => moveTo(it, b.dataset.stage));
+  if ($('#dNext')) $('#dNext').onclick = () => goNext(it.key);
   $('#saveCard').onclick = async () => {
     const fields = { script: $('#edScript').value, caption: $('#edCaption').value, source: $('#edSource').value.trim() };
     try { await api({action:'updateCard', card: it.key, fields}); Object.assign(it, fields); toast('Сохранено в таблицу'); render(); }
@@ -393,6 +408,10 @@ function openCard(key){
 }
 function closeAll(){ ['#drawer','#scrim','#modal'].forEach(s=>$(s).classList.remove('on')); $('#drawer').setAttribute('aria-hidden','true'); }
 
+function goNext(key){
+  const it = items.find(i => i.key === key); if (!it) return;
+  const k = SI[it.stage]; if (k < STAGES.length - 1) moveTo(it, STAGES[k + 1].id);
+}
 async function moveTo(it, stage){
   if (it.stage === stage) return;
   const prev = it.stage; it.stage = stage; render(); if ($('#drawer').classList.contains('on')) openCard(it.key);
