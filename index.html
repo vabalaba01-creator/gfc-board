@@ -48,6 +48,13 @@ h1 small{font:300 12px Sora;letter-spacing:.14em;text-transform:uppercase;color:
 .filt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filt b{font-weight:500;margin-left:4px}
 .filt i{font-style:normal;opacity:.7;margin-left:4px;font-size:11px}
+.usage{display:flex;gap:16px;flex-wrap:wrap;padding:0 24px 10px;font-size:11.5px;color:var(--muted)}
+.usage .u{display:flex;align-items:center;gap:8px;min-width:240px}
+.usage .track{flex:1;height:6px;border-radius:4px;background:var(--line);overflow:hidden;min-width:90px}
+.usage .fill{height:100%;border-radius:4px;background:var(--ok)}
+.usage .fill.mid{background:#C78A00}.usage .fill.hi{background:var(--warn)}
+.usage b{color:var(--ink);font-weight:500}
+@media (max-width:640px){.usage{padding:0 16px 8px}}
 .status{font-size:12px;color:var(--muted);margin-left:auto;display:flex;gap:12px;align-items:center}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
 .dot.ro{background:var(--accent)}
@@ -184,6 +191,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   </div>
 </header>
 <div class="bar" id="bar"></div>
+<div class="usage" id="usage"></div>
 <main id="main"><div class="loading">Загрузка…</div></main>
 
 <div class="scrim" id="scrim"></div>
@@ -227,7 +235,7 @@ const rowColor = it => it.defect ? DEFECT_COLOR : STAGES[SI[it.stage]].color;
 const SERVER_STAGE = {edited: 'ready'};
 const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
 
-let items = [], query = '', stageFilter = '', PASS = '', SHEET_URL = '';
+let items = [], query = '', stageFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => { n=+n; return n>=1e6 ? (n/1e6).toFixed(1).replace('.0','')+' млн' : n>=1e3 ? (n/1e3).toFixed(1).replace('.0','')+'K' : String(n); };
@@ -246,7 +254,7 @@ async function load(){
   if (!PASS) { askPass(false); return; }
   try {
     const j = await api({action:'list'});
-    items = prep(j.items); SHEET_URL = j.sheetUrl || '';
+    items = prep(j.items); SHEET_URL = j.sheetUrl || ''; USAGE = j.usage || {};
     render();
   } catch(e){
     if (/пароль/.test(e.message)) askPass(true);
@@ -267,7 +275,7 @@ function prep(list){
 function askPass(wrong){ $('#gate').classList.add('on'); $('#gErr').textContent = wrong ? 'Неверный пароль' : ''; $('#gPass').value=''; setTimeout(()=>$('#gPass').focus(),50); }
 async function tryPass(){
   PASS = $('#gPass').value.trim();
-  try { const j = await api({action:'list'}); items = prep(j.items); SHEET_URL = j.sheetUrl||'';
+  try { const j = await api({action:'list'}); items = prep(j.items); SHEET_URL = j.sheetUrl||''; USAGE = j.usage || {};
         try { localStorage.setItem('gfc-pass', PASS); } catch(e){}
         $('#gate').classList.remove('on'); render(); }
   catch(e){ askPass(true); }
@@ -300,8 +308,20 @@ function renderBar(){
   $('#bar').querySelectorAll('.filt').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; render(); });
 }
 
+// Шкала расхода: ElevenLabs (расшифровка) и Apify (скачивание и просмотры). Цифры присылает сервер раз в час.
+function renderUsage(){
+  const row = (name, u, fmtv, hint) => {
+    if (!u || u.limit == null) return '';
+    const p = Math.min(100, Math.round(100 * u.used / u.limit));
+    return `<div class="u" title="${hint}"><span>${name}</span><div class="track"><div class="fill ${p>85?'hi':p>60?'mid':''}" style="width:${Math.max(p,1)}%"></div></div><span><b>${fmtv(u.used)}</b> / ${fmtv(u.limit)}${u.reset?` · до ${u.reset}`:''}</span></div>`;
+  };
+  const n = v => Number(v).toLocaleString('ru-RU');
+  $('#usage').innerHTML = row('ElevenLabs', USAGE.eleven, n, 'Кредиты на расшифровку (тариф Creator)') +
+    row('Apify', USAGE.apify, v => '$' + Number(v).toFixed(2), 'Бесплатный лимит Apify на месяц: скачивание рилсов и просмотры') +
+    (USAGE.at ? `<span>обновлено ${USAGE.at}</span>` : '');
+}
 function render(){
-  renderBar();
+  renderBar(); renderUsage();
   renderPipe();
 }
 
