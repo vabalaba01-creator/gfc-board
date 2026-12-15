@@ -53,7 +53,7 @@ h1 small{font:300 12px Sora;letter-spacing:.14em;text-transform:uppercase;color:
 .scenes div{font-size:12px;line-height:1.4;margin-bottom:3px}.scenes .tc{display:inline-block;min-width:34px;color:#8a7f75;font-variant-numeric:tabular-nums;margin-right:4px}
 .slides-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px}.slides-mini img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px}
 .board-t{width:100%;border-collapse:collapse;font-size:12.5px}.board-t th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}.board-t td{vertical-align:top;padding:6px;border-bottom:1px solid var(--line)}
-.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.slides figure{margin:0}.slides img{width:100%;max-width:none;aspect-ratio:4/5;object-fit:cover;border-radius:8px;margin:0}.slides figcaption{font-size:12px;line-height:1.4;margin-top:4px;white-space:pre-wrap}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.slides figure{margin:0}.slides img{width:100%;max-width:none;aspect-ratio:9/16;object-fit:cover;border-radius:8px;margin:0}.slides figcaption{font-size:12px;line-height:1.4;margin-top:4px;white-space:pre-wrap}
 #edType{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
 .usage{display:flex;gap:16px;flex-wrap:wrap;padding:0 24px 10px;font-size:11.5px;color:var(--muted)}
 .usage .u{display:flex;align-items:center;gap:8px;min-width:240px}
@@ -368,7 +368,8 @@ function renderPipe(){
       ? `${it.screenshot?`<img class="thumb" loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}${it.url?`<a class="cell-link" href="${esc(it.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(it.url)}">${esc(it.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\?.*$/,''))} ↗</a>`:''}${it.note?`<div class="clamp">${esc(it.note)}</div>`:''}${it.who?`<div class="muted">${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:''}`
       : none('нет референса');
     // 2. Расшифровка
-    const tr = typeOf(it)==='broll' && it.frames && it.frames.length ? `<div class="scenes">${it.frames.slice(0,6).map(f=>`<div><span class="tc">${esc(f.t)}</span>${esc(f.text||'—')}</div>`).join('')}${it.frames.length>6?`<div class="muted">+ ещё ${it.frames.length-6}</div>`:''}</div>`
+    const shots = (it.frames || []).filter(f => f.img);
+    const tr = typeOf(it)==='broll' && (shots.length || it.transcript) ? `${shots.length?`<div class="slides-mini">${shots.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div>`:''}<div class="clamp">${esc(it.transcript||'')}</div>`
       : typeOf(it)==='post' && it.frames && it.frames.length ? `<div class="slides-mini">${it.frames.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div><div class="clamp">${esc(it.frames.map(f=>f.text).filter(Boolean).join(' · '))}</div>`
       : it.transcript ? `<div class="clamp">${esc(it.transcript)}</div>`
       : it.processing==='нужен файл' ? `<span style="color:var(--warn)">нужно видео файлом</span>`
@@ -424,7 +425,8 @@ function openCard(key){
     (it.note?`<div class="txt" style="margin-top:8px">${esc(it.note)}</div>`:''));
   const ty = typeOf(it);
   html += `<div class="sec"><h4>Тип идеи</h4><select id="edType">${TYPES.map(t=>`<option value="${t.id}" ${t.id===ty?'selected':''}>${t.one}</option>`).join('')}</select></div>`;
-  if (ty==='broll' && it.frames && it.frames.length) html += sec(2, 'Раскадровка референса — текст на кадрах', `<table class="board-t"><tr><th>Время</th><th>Текст на экране</th><th>Что в кадре</th></tr>${it.frames.map(f=>`<tr><td>${esc(f.t)}</td><td><b>${esc(f.text||'—')}</b></td><td class="muted">${esc(f.shot||'')}</td></tr>`).join('')}</table>`);
+  if (ty==='broll') html += sec(2, 'Текст на экране', it.transcript ? txt(it.transcript) : '<div class="muted">—</div>') +
+    ((it.frames||[]).some(f=>f.img) ? sec('', 'Кадры референса', `<div class="slides">${it.frames.filter(f=>f.img).map(f=>`<figure><a href="${esc(f.img)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(f.img)}" alt=""></a>${f.t?`<figcaption class="muted">${esc(f.t)}</figcaption>`:''}</figure>`).join('')}</div>`) : '');
   else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${esc(f.text||'— без текста')}</figcaption></figure>`).join('')}</div>`);
   else html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
     : `<div class="muted">${it.processing==='нужен файл'?'Не скачалось по ссылке — перешлите видео боту @reelgfcbot.':it.processing?esc(it.processing):'—'}</div>`);
