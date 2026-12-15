@@ -253,6 +253,14 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const fmt = n => { n=+n; return n>=1e6 ? (n/1e6).toFixed(1).replace('.0','')+' млн' : n>=1e3 ? (n/1e3).toFixed(1).replace('.0','')+'K' : String(n); };
 try { PASS = localStorage.getItem('gfc-pass') || ''; } catch(e){}
 
+// Картинки с Google Диска иногда не грузятся, когда их много сразу: пробуем запасной адрес Диска, потом ещё раз
+document.addEventListener('error', e => {
+  const im = e.target; if (!(im instanceof HTMLImageElement)) return;
+  const m = im.src.match(/googleusercontent\.com\/d\/([\w-]+)|[?&]id=([\w-]+)/); if (!m) return;
+  const id = m[1] || m[2], n = Number(im.dataset.retry || 0); if (n >= 3) return;
+  im.dataset.retry = n + 1;
+  setTimeout(() => { im.src = n % 2 === 0 ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : `https://lh3.googleusercontent.com/d/${id}?r=${n}`; }, 800 * (n + 1));
+}, true);
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2600); }
 
 /* ===== Сервер ===== */
