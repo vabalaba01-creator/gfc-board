@@ -86,6 +86,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .refm b{font:600 14px Sora,system-ui,sans-serif;color:#2a2420;font-variant-numeric:tabular-nums}
 .nextbtn{display:inline-block;margin-top:8px;font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid rgba(42,36,32,.25);background:rgba(255,255,255,.55);cursor:pointer;color:#2a2420}
 .nextbtn:hover{background:#fff}
+.nextbtn.back{opacity:.6}.nextbtn.back:hover{opacity:1}
 .nextbtn.big{font-size:13px;padding:8px 14px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filt .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;border:1px solid rgba(0,0,0,.12)}
 .pipe tr{cursor:pointer}
@@ -399,7 +400,7 @@ function renderPipe(){
     const nx = STAGES[k(it)].next;
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
       <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
-          <div class="idea-t">${esc(it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}</td>
+          <div class="idea-t">${esc(it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0) + ' refcell')}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
@@ -413,7 +414,8 @@ function renderPipe(){
     <th>3 · Сценарий<small>переписан под Дарью</small></th><th>4 · Исходник<small>съёмка</small></th><th>5 · Готовый ролик<small>на Диске</small></th><th>6 · Выложено<small>и метрики</small></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="7" class="empty">Ничего не найдено</td></tr>'}</tbody></table></div>`;
   $('#main').querySelectorAll('tbody tr[data-key]').forEach(tr => tr.onclick = () => openCard(tr.dataset.key));
-  $('#main').querySelectorAll('.nextbtn[data-next]').forEach(b => b.onclick = e => { e.stopPropagation(); goNext(b.dataset.next); });
+  $('#main').querySelectorAll('.nextbtn[data-next]').forEach(b => b.onclick = e => { e.stopPropagation(); goNext(b.dataset.next, b); });
+  $('#main').querySelectorAll('.nextbtn[data-back]').forEach(b => b.onclick = e => { e.stopPropagation(); goBack(b.dataset.back); });
 }
 
 /* ===== Карточка: весь путь одной идеи ===== */
@@ -450,7 +452,12 @@ function openCard(key){
     (it.stage==='posted' ? `<div class="metrics">${m}</div>` + (it.postedDate?`<div class="muted" style="margin-top:8px">Вышел ${esc(it.postedDate)}</div>`:'') : '<div class="muted">Ещё не выложено</div>'));
   $('#dBody').innerHTML = html;
   $('#dBody').querySelectorAll('.step').forEach(b => b.onclick = () => moveTo(it, b.dataset.stage));
-  if ($('#dNext')) $('#dNext').onclick = () => goNext(it.key);
+  if ($('#dNext')) $('#dNext').onclick = e => goNext(it.key, e.currentTarget);
+  $('#edType').onchange = async e => {   // тип сохраняется сразу, без кнопки «Сохранить»
+    const ideaType = e.target.value, prev = it.ideaType;
+    try { await api({action:'updateCard', card: it.key, fields: {ideaType}}); it.ideaType = ideaType; toast('Тип идеи сохранён'); render(); openCard(it.key); }
+    catch(err){ e.target.value = typeOf(Object.assign({}, it, {ideaType: prev})); toast('Ошибка: '+err.message); }
+  };
   $('#saveCard').onclick = async () => {
     const fields = { script: $('#edScript').value, caption: $('#edCaption').value, source: $('#edSource').value.trim(), ideaType: $('#edType').value };
     try { await api({action:'updateCard', card: it.key, fields}); Object.assign(it, fields); toast('Сохранено в таблицу'); render(); }
@@ -460,12 +467,22 @@ function openCard(key){
 }
 function closeAll(){ ['#drawer','#scrim','#modal'].forEach(s=>$(s).classList.remove('on')); $('#drawer').setAttribute('aria-hidden','true'); }
 
-function goNext(key){
+// Подтверждение вторым нажатием на ту же кнопку: системный confirm() во встроенном браузере приложения сразу отвечает «Отмена»
+function goNext(key, btn){
   const it = items.find(i => i.key === key); if (!it) return;
   const k = SI[it.stage]; if (k >= STAGES.length - 1) return;
   const to = STAGES[k + 1];
-  if (!confirm(`Перевести «${it.title.slice(0, 60)}» в этап «${to.name}»?`)) return;
+  if (btn && !btn.dataset.armed) {
+    btn.dataset.armed = '1'; const was = btn.textContent;
+    btn.textContent = `Точно → «${to.name}»? Нажмите ещё раз`;
+    setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = was; } }, 4000);
+    return;
+  }
   moveTo(it, to.id);
+}
+function goBack(key){
+  const it = items.find(i => i.key === key); if (!it) return;
+  const k = SI[it.stage]; if (k > 0) moveTo(it, STAGES[k - 1].id);
 }
 async function moveTo(it, stage){
   if (it.stage === stage) return;
