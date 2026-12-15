@@ -48,6 +48,13 @@ h1 small{font:300 12px Sora;letter-spacing:.14em;text-transform:uppercase;color:
 .filt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .filt b{font-weight:500;margin-left:4px}
 .filt i{font-style:normal;opacity:.7;margin-left:4px;font-size:11px}
+.types{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
+.tbadge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(42,36,32,.15);color:#4a3f36;white-space:nowrap}
+.scenes div{font-size:12px;line-height:1.4;margin-bottom:3px}.scenes .tc{display:inline-block;min-width:34px;color:#8a7f75;font-variant-numeric:tabular-nums;margin-right:4px}
+.slides-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px}.slides-mini img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px}
+.board-t{width:100%;border-collapse:collapse;font-size:12.5px}.board-t th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}.board-t td{vertical-align:top;padding:6px;border-bottom:1px solid var(--line)}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.slides figure{margin:0}.slides img{width:100%;max-width:none;aspect-ratio:4/5;object-fit:cover;border-radius:8px;margin:0}.slides figcaption{font-size:12px;line-height:1.4;margin-top:4px;white-space:pre-wrap}
+#edType{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
 .usage{display:flex;gap:16px;flex-wrap:wrap;padding:0 24px 10px;font-size:11.5px;color:var(--muted)}
 .usage .u{display:flex;align-items:center;gap:8px;min-width:240px}
 .usage .track{flex:1;height:6px;border-radius:4px;background:var(--line);overflow:hidden;min-width:90px}
@@ -237,7 +244,10 @@ const rowColor = it => it.defect ? DEFECT_COLOR : STAGES[SI[it.stage]].color;
 const SERVER_STAGE = {edited: 'ready'};
 const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
 
-let items = [], query = '', stageFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
+let items = [], query = '', stageFilter = '', typeFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
+// Типы идей: разговорный ролик, B-roll (текст поверх кадров), пост (фото / карусель)
+const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разговорный'}, {id:'broll', name:'B-roll', one:'🎞 B-roll'}, {id:'post', name:'Посты', one:'🖼 пост'}];
+const typeOf = it => it.ideaType || (it.kind === 'idea' ? 'talking' : (/^\s*post\s*$/i.test(String(it.reelLabel)) ? 'post' : 'talking'));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => { n=+n; return n>=1e6 ? (n/1e6).toFixed(1).replace('.0','')+' млн' : n>=1e3 ? (n/1e3).toFixed(1).replace('.0','')+'K' : String(n); };
@@ -285,6 +295,7 @@ async function tryPass(){
 
 /* ===== Отрисовка ===== */
 function match(it){
+  if (typeFilter && typeOf(it) !== typeFilter) return false;
   if (stageFilter === 'defect') { if (!it.defect) return false; }
   else if (stageFilter && (it.stage !== stageFilter || it.defect)) return false;
   if (!query) return true;
@@ -306,8 +317,10 @@ function renderBar(){
     `<button class="filt ${stageFilter===''?'on':''}" data-s="">Все<b>${items.length}</b></button>` +
     STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}"><span class="sw" style="background:${s.bar}"></span>${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
     (nd ? `<button class="filt ${stageFilter==='defect'?'on':''}" data-s="defect" title="брак — переснять, не выкладывать"><span class="sw" style="background:#C0504D"></span>Брак<b>${nd}</b></button>` : '') +
+    `<span class="types">${[{id:'',name:'Все типы'}].concat(TYPES).map(t=>`<button class="filt tf ${typeFilter===t.id?'on':''}" data-t="${t.id}">${t.name}<b>${t.id?items.filter(i=>typeOf(i)===t.id).length:items.length}</b></button>`).join('')}</span>` +
     `<span class="status"><span><span class="dot"></span>Синхронизировано с таблицей</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
-  $('#bar').querySelectorAll('.filt').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; render(); });
+  $('#bar').querySelectorAll('.filt:not(.tf)').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; render(); });
+  $('#bar').querySelectorAll('.filt.tf').forEach(b => b.onclick = () => { typeFilter = b.dataset.t; render(); });
 }
 
 // Шкала расхода: ElevenLabs (расшифровка) и Apify (скачивание и просмотры). Цифры присылает сервер раз в час.
@@ -355,7 +368,9 @@ function renderPipe(){
       ? `${it.screenshot?`<img class="thumb" loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}${it.url?`<a class="cell-link" href="${esc(it.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(it.url)}">${esc(it.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\?.*$/,''))} ↗</a>`:''}${it.note?`<div class="clamp">${esc(it.note)}</div>`:''}${it.who?`<div class="muted">${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:''}`
       : none('нет референса');
     // 2. Расшифровка
-    const tr = it.transcript ? `<div class="clamp">${esc(it.transcript)}</div>`
+    const tr = typeOf(it)==='broll' && it.frames && it.frames.length ? `<div class="scenes">${it.frames.slice(0,6).map(f=>`<div><span class="tc">${esc(f.t)}</span>${esc(f.text||'—')}</div>`).join('')}${it.frames.length>6?`<div class="muted">+ ещё ${it.frames.length-6}</div>`:''}</div>`
+      : typeOf(it)==='post' && it.frames && it.frames.length ? `<div class="slides-mini">${it.frames.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div><div class="clamp">${esc(it.frames.map(f=>f.text).filter(Boolean).join(' · '))}</div>`
+      : it.transcript ? `<div class="clamp">${esc(it.transcript)}</div>`
       : it.processing==='нужен файл' ? `<span style="color:var(--warn)">нужно видео файлом</span>`
       : it.processing && it.processing!=='готово' ? none(esc(it.processing)) : none();
     // 3. Сценарий
@@ -374,7 +389,7 @@ function renderPipe(){
     const cls = (has, stageIdx) => (has ? '' : 'empty') + (k(it) === stageIdx ? ' cur' : '');
     const nx = STAGES[k(it)].next;
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
-      <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
+      <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
           <div class="idea-t">${esc(it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0) + ' refcell')}
       ${cell(tr, cls(it.transcript, 0))}
@@ -385,7 +400,7 @@ function renderPipe(){
     </tr>`;
   }
   $('#main').innerHTML = `<div class="pipe"><table>
-    <thead><tr><th>Идея<small>этап и путь</small></th><th>1 · Референс<small>ссылка, скрин, почему</small></th><th>2 · Расшифровка<small>текст референса</small></th>
+    <thead><tr><th>Идея<small>этап и путь</small></th><th>1 · Референс<small>ссылка, скрин, почему</small></th><th>2 · Текст референса<small>голос · текст на кадрах · слайды</small></th>
     <th>3 · Сценарий<small>переписан под Дарью</small></th><th>4 · Исходник<small>съёмка</small></th><th>5 · Готовый ролик<small>на Диске</small></th><th>6 · Выложено<small>и метрики</small></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="7" class="empty">Ничего не найдено</td></tr>'}</tbody></table></div>`;
   $('#main').querySelectorAll('tbody tr[data-key]').forEach(tr => tr.onclick = () => openCard(tr.dataset.key));
@@ -407,7 +422,11 @@ function openCard(key){
     (it.who?`<div class="muted">Прислал(а): ${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:'') +
     (it.screenshot?`<img src="${esc(it.screenshot)}" alt="">`:'') +
     (it.note?`<div class="txt" style="margin-top:8px">${esc(it.note)}</div>`:''));
-  html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
+  const ty = typeOf(it);
+  html += `<div class="sec"><h4>Тип идеи</h4><select id="edType">${TYPES.map(t=>`<option value="${t.id}" ${t.id===ty?'selected':''}>${t.one}</option>`).join('')}</select></div>`;
+  if (ty==='broll' && it.frames && it.frames.length) html += sec(2, 'Раскадровка референса — текст на кадрах', `<table class="board-t"><tr><th>Время</th><th>Текст на экране</th><th>Что в кадре</th></tr>${it.frames.map(f=>`<tr><td>${esc(f.t)}</td><td><b>${esc(f.text||'—')}</b></td><td class="muted">${esc(f.shot||'')}</td></tr>`).join('')}</table>`);
+  else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${esc(f.text||'— без текста')}</figcaption></figure>`).join('')}</div>`);
+  else html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
     : `<div class="muted">${it.processing==='нужен файл'?'Не скачалось по ссылке — перешлите видео боту @reelgfcbot.':it.processing?esc(it.processing):'—'}</div>`);
   html += sec(3, 'Сценарий для Дарьи', `<textarea id="edScript" placeholder="Перепишите референс под Дарью…">${esc(it.script||'')}</textarea>`);
   html += sec('', 'Подпись к посту', `<textarea id="edCaption" style="min-height:90px">${esc(it.caption||'')}</textarea>`);
@@ -423,7 +442,7 @@ function openCard(key){
   $('#dBody').querySelectorAll('.step').forEach(b => b.onclick = () => moveTo(it, b.dataset.stage));
   if ($('#dNext')) $('#dNext').onclick = () => goNext(it.key);
   $('#saveCard').onclick = async () => {
-    const fields = { script: $('#edScript').value, caption: $('#edCaption').value, source: $('#edSource').value.trim() };
+    const fields = { script: $('#edScript').value, caption: $('#edCaption').value, source: $('#edSource').value.trim(), ideaType: $('#edType').value };
     try { await api({action:'updateCard', card: it.key, fields}); Object.assign(it, fields); toast('Сохранено в таблицу'); render(); }
     catch(e){ toast('Ошибка: '+e.message); }
   };
