@@ -232,6 +232,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .topic .src{margin-left:auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tfoot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;max-width:760px}
 .topics .empty{color:var(--muted);padding:30px 0}
+.topic.tweet{padding:10px}.topic.tweet img{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}.topic.tweet .td{padding:0 4px}.topic.tweet .tm{padding:0 4px 2px}
 @media (max-width:640px){.topics{padding:0 16px 24px}.tgrid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -704,6 +705,245 @@ const TOPICS = [
  {sec:'ideas', g:'Правила, о которых договорились', t:'Аватар ЦА — девушка с именем', d:'Придумать ей имя и портрет, весь контент писать для неё (задача t1, Дарья). Боли: итоги года, цели не достигнуты, нет окружения, срыв в январе.', f:[], a:'both', src:'27:12'},
 ];
 
+/* Твиты для реакций: подборка X 17.12.2026 (скрины в reactions/2026-12-17, опись — Документы/твиты для реакций) */
+const TWEETS = [
+{
+"n": "01",
+"g": "Итоги года",
+"a": "@jenaiyacozart",
+"l": "25K",
+"t": "this year almost killed me but next year i'm da killer btch",
+"u": "https://x.com/jenaiyacozart/status/2129670591070212313",
+"img": "reactions/2026-12-17/01.jpg"
+},
+{
+"n": "02",
+"g": "Итоги года",
+"a": "@maniitsunamii",
+"l": "10K",
+"t": "I really pray I get my spark back next year... this year has drained me",
+"u": "https://x.com/maniitsunamii/status/2131645398070833264",
+"img": "reactions/2026-12-17/02.jpg"
+},
+{
+"n": "03",
+"g": "Итоги года",
+"a": "@_FlawlessSASHA",
+"l": "2.1K",
+"t": "This year taught me that decisions are portals",
+"u": "https://x.com/_FlawlessSASHA/status/2133210336128049194",
+"img": "reactions/2026-12-17/03.jpg"
+},
+{
+"n": "04",
+"g": "Новый год",
+"a": "@immalkwalahi",
+"l": "22K",
+"t": "January: \"New year, new me!\" December: (мем)",
+"u": "https://x.com/immalkwalahi/status/2127512368628552155",
+"img": "reactions/2026-12-17/04.jpg"
+},
+{
+"n": "05",
+"g": "Новый год",
+"a": "@its_bookz",
+"l": "2.3K",
+"t": "Gym packed in January... give it a few weeks, most return to old habits",
+"u": "https://x.com/its_bookz/status/2132309030450201040",
+"img": "reactions/2026-12-17/05.jpg"
+},
+{
+"n": "06",
+"g": "Новый год",
+"a": "@societyht8ryder",
+"l": "14K",
+"t": "for the first time January won't feel like a reset, but a continuation of something great",
+"u": "https://x.com/societyht8ryder/status/2132570465218728084",
+"img": "reactions/2026-12-17/06.jpg"
+},
+{
+"n": "07",
+"g": "Новый год",
+"a": "@amelia_tweetz",
+"l": "10K",
+"t": "One of my goals for 2027 is to go as analog as possible",
+"u": "https://x.com/amelia_tweetz/status/2131582849148920227",
+"img": "reactions/2026-12-17/07.jpg"
+},
+{
+"n": "08",
+"g": "Новый год",
+"a": "@Kurrco",
+"l": "12K",
+"t": "Drake: if 2026 wasn't your year, exercise patience and discipline",
+"u": "https://x.com/Kurrco/status/2133424709593129071",
+"img": "reactions/2026-12-17/08.jpg"
+},
+{
+"n": "09",
+"g": "Дисциплина",
+"a": "@Lovandfear",
+"l": "10K",
+"t": "Discipline is remembering who you said you wanted to be",
+"u": "https://x.com/Lovandfear/status/2128843953852280930",
+"img": "reactions/2026-12-17/09.jpg"
+},
+{
+"n": "10",
+"g": "Дисциплина",
+"a": "@1FlowState",
+"l": "35K",
+"t": "Discipline vs Distraction",
+"u": "https://x.com/1FlowState/status/2130812644600815651",
+"img": "reactions/2026-12-17/10.jpg"
+},
+{
+"n": "11",
+"g": "Дисциплина",
+"a": "@Devsthetix",
+"l": "27K",
+"t": "Gym at 5 AM: does it improve your day or caffeine and discipline?",
+"u": "https://x.com/Devsthetix/status/2128048352822731257",
+"img": "reactions/2026-12-17/11.jpg"
+},
+{
+"n": "12",
+"g": "Дисциплина",
+"a": "@bigleemurali",
+"l": "9.4K",
+"t": "A 5 AM workout only works if you're asleep by 10 PM",
+"u": "https://x.com/bigleemurali/status/2128090148969853244",
+"img": "reactions/2026-12-17/12.jpg"
+},
+{
+"n": "13",
+"g": "Окружение",
+"a": "@dfwabobi",
+"l": "4.6K",
+"t": "Surround yourself with high achieving individuals, you have no option but to catch up",
+"u": "https://x.com/dfwabobi/status/2129918942130979003",
+"img": "reactions/2026-12-17/13.jpg"
+},
+{
+"n": "14",
+"g": "Окружение",
+"a": "@SahilBloom",
+"l": "5.3K",
+"t": "Learn how to make the people around you look good",
+"u": "https://x.com/SahilBloom/status/2129283584066257148",
+"img": "reactions/2026-12-17/14.jpg"
+},
+{
+"n": "15",
+"g": "Окружение",
+"a": "@carter8f",
+"l": "8.8K",
+"t": "How to become a billionaire: find interesting people, surround yourself with them",
+"u": "https://x.com/carter8f/status/2133098398467379483",
+"img": "reactions/2026-12-17/15.jpg"
+},
+{
+"n": "16",
+"g": "Окружение",
+"a": "@yxungiies",
+"l": "3K",
+"t": "how important it is to surround yourself with people who...",
+"u": "https://x.com/yxungiies/status/2127981698558136766",
+"img": "reactions/2026-12-17/16.jpg"
+},
+{
+"n": "17",
+"g": "Тридцатые",
+"a": "@SwiftieLee1",
+"l": "24K",
+"t": "Girl, they lied. Your 30s are when you start discovering who you really are",
+"u": "https://x.com/SwiftieLee1/status/2131236171284156812",
+"img": "reactions/2026-12-17/17.jpg"
+},
+{
+"n": "18",
+"g": "Тридцатые",
+"a": "@melymel",
+"l": "11K",
+"t": "Single in your 30s is a tragedy vs marrying the wrong person in your 20s",
+"u": "https://x.com/melymel/status/2128130993806795158",
+"img": "reactions/2026-12-17/18.jpg"
+},
+{
+"n": "19",
+"g": "Тридцатые",
+"a": "@appadappajappa",
+"l": "5.2K",
+"t": "The big gift of your 30s is you are no longer afraid to be alone",
+"u": "https://x.com/appadappajappa/status/2128086572201570400",
+"img": "reactions/2026-12-17/19.jpg"
+},
+{
+"n": "20",
+"g": "Тридцатые",
+"a": "@robreeezy",
+"l": "4.7K",
+"t": "Starting over in your 30s",
+"u": "https://x.com/robreeezy/status/2128523064858005701",
+"img": "reactions/2026-12-17/20.jpg"
+},
+{
+"n": "21",
+"g": "Тридцатые",
+"a": "@OwariETH",
+"l": "11K",
+"t": "You're 34. You still have time to fail, experiment, reinvent yourself",
+"u": "https://x.com/OwariETH/status/2130273960277446834",
+"img": "reactions/2026-12-17/21.jpg"
+},
+{
+"n": "23",
+"g": "Тридцатые",
+"a": "@R1bYamnayaW",
+"l": "4.2K",
+"t": "Turning 30 as a woman is like turning 60 for a man (провокация)",
+"u": "https://x.com/R1bYamnayaW/status/2129399499684729296",
+"img": "reactions/2026-12-17/23.jpg"
+},
+{
+"n": "24",
+"g": "Женщины",
+"a": "@_Saniiiii",
+"l": "5.3K",
+"t": "People start glitching when they see women getting exactly what they want",
+"u": "https://x.com/_Saniiiii/status/2129603793192976523",
+"img": "reactions/2026-12-17/24.jpg"
+},
+{
+"n": "25",
+"g": "Женщины",
+"a": "@sanquiz2gh__",
+"l": "6.3K",
+"t": "Woman reading this: 2027 is the year you never worry about money again",
+"u": "https://x.com/sanquiz2gh__/status/2129954796090327375",
+"img": "reactions/2026-12-17/25.jpg"
+},
+{
+"n": "26",
+"g": "Женщины",
+"a": "@Lilson_1",
+"l": "19K",
+"t": "Accumulate money. Hit the gym. Date 21-year-olds in your 30s (провокация)",
+"u": "https://x.com/Lilson_1/status/2129908124887007441",
+"img": "reactions/2026-12-17/26.jpg"
+}
+];
+
+function renderReactions(){
+  const hit = t => !query || query.split(/\s+/).every(w => [t.t,t.g,t.a,t.l,'твит реакция'].join(' ').toLowerCase().includes(w));
+  const list = TWEETS.filter(hit); if (!list.length) return '';
+  const groups = []; list.forEach(t => { const g = groups.find(x => x.g===t.g); g ? g.items.push(t) : groups.push({g:t.g, items:[t]}); });
+  const card = t => `<article class="topic tweet"><a href="${esc(t.u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(t.img)}" alt=""></a>
+    <div class="td">${esc(t.t)}</div><div class="tm"><span class="tag">${esc(t.a)}</span><span class="tag">♥ ${esc(t.l)}</span><a class="src" href="${esc(t.u)}" target="_blank" rel="noopener">открыть ↗</a></div></article>`;
+  return `<section class="tsec"><h2>Твиты для реакций<small>подборка X за 1–17 декабря · ${list.length}</small></h2>
+    <div class="tintro">Залетевшие англоязычные посты по темам созвона. Дарья зачитывает тему и отвечает: соглашается или спорит. Клик по картинке открывает твит. Ветки Threads с обсуждениями добираются в «Документы/твиты для реакций/2026-12-17 Threads».</div>
+    ${groups.map(g=>`<h3>${esc(g.g)}</h3><div class="tgrid">${g.items.map(card).join('')}</div>`).join('')}</section>`;
+}
 function topicCard(t){
   return `<article class="topic ${t.done?'done':''}"><div class="tt">${esc(t.t)}</div><div class="td">${esc(t.d)}</div>
     <div class="tm">${(t.f||[]).map(f=>`<span class="tag">${TOPIC_FORMATS[f]}</span>`).join('')}<span class="tag acc ${t.a}">${TOPIC_ACC[t.a]}</span>${t.done?'<span class="tag ok">✓ сделано</span>':''}<span class="src" title="минута созвона 13.12 или источник">${esc(t.src||'')}</span></div></article>`;
@@ -715,7 +955,7 @@ function renderTopics(){
     const groups = []; list.forEach(t => { const g = groups.find(x => x.g===t.g); g ? g.items.push(t) : groups.push({g:t.g, items:[t]}); });
     return `<section class="tsec"><h2>${title}<small>${sub} · ${list.length}</small></h2>${groups.map(g=>`<h3>${esc(g.g)}</h3><div class="tgrid">${g.items.map(topicCard).join('')}</div>`).join('')}</section>`;
   };
-  const body = section('ny','Новогодние темы','до старта челленджа 11.01') + section('ideas','Идеи для контента','форматы · темы · GFC · правила');
+  const body = section('ny','Новогодние темы','до старта челленджа 11.01') + section('ideas','Идеи для контента','форматы · темы · GFC · правила') + renderReactions();
   $('#topicsView').innerHTML =
     `<div class="tintro">Темы и идеи из созвона Дарьи и Дианы 13.12.2026 (3 ч 27 мин), подборки залетевших твитов 17.12 и распаковки бренда. Цифра в углу карточки — минута созвона или источник.
      Центр всех тем — <b>окружение</b>; новогодние ролики подводят к челленджу (старт 11.01), «+» под рилсом — в каждом втором-третьем.
