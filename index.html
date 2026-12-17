@@ -232,6 +232,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .topic .src{margin-left:auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tfoot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;max-width:760px}
 .topics .empty{color:var(--muted);padding:30px 0}
+.topic.thread.top{border-color:var(--accent)}.topic .tt a{color:inherit;text-decoration:none}.answers{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}.answers li{margin:3px 0}.shots summary{cursor:pointer;font-size:12px;color:var(--muted)}.shotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.shotgrid img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
 .topic.tweet{padding:10px}.topic.tweet img{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}.topic.tweet .td{padding:0 4px}.topic.tweet .tm{padding:0 4px 2px}
 @media (max-width:640px){.topics{padding:0 16px 24px}.tgrid{grid-template-columns:1fr}}
 </style>
@@ -240,7 +241,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <header>
   <h1>Контент-доска <small>Global Female Club</small></h1>
   <div class="tools">
-    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button></div>
+    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button><button data-v="tweets">Твиты</button></div>
     <input class="search" id="q" placeholder="Поиск…" autocomplete="off">
     <button class="btn" id="reload" title="Обновить">↻</button>
     <button class="btn primary" id="addBtn">+ Идея</button>
@@ -250,6 +251,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <div class="usage" id="usage"></div>
 <main id="main"><div class="loading">Загрузка…</div></main>
 <div class="topics" id="topicsView" hidden></div>
+<div class="topics" id="tweetsView" hidden></div>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
@@ -394,7 +396,7 @@ function renderUsage(){
 }
 function render(){
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
-  applyTopicsView(); if (VIEW === 'topics') return;
+  applyTopicsView(); if (VIEW === 'topics' || VIEW === 'tweets') return;
   $('#addBtn').textContent = VIEW === 'tasks' ? '+ Задача' : '+ Идея';
   if (VIEW === 'tasks') { $('#usage').innerHTML = ''; renderTasksBar(); renderTasks(); return; }
   renderBar(); renderUsage();
@@ -403,7 +405,7 @@ function render(){
 
 /* ===== Задачи команды: канбан. Хранятся в листе «Задачи» той же таблицы ===== */
 let VIEW = 'pipe', tasks = null, whoFilter = '';
-try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
+try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : /^#(твиты|tweets)$/i.test(decodeURIComponent(location.hash)) ? 'tweets' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
 const PEOPLE = [{n:'Дарья', c:'#6F93BE'}, {n:'Диана', c:'#5F8F4E'}, {n:'Аня', c:'#C78A00'}, {n:'Все', c:'#9a6b4f'}];
 const TSTATUS = [{id:'todo', name:'Не начато', c:'#C9BBA8'}, {id:'doing', name:'В работе', c:'#D2A867'}, {id:'done', name:'Готово', c:'#7FA86E'}];
 const BLOCKS = ['Решения и стратегия', 'Воронка и челлендж', 'Контент Дарьи', 'Аккаунт GFC', 'Организация'];
@@ -420,7 +422,7 @@ async function loadTasks(){
 }
 function setView(v){
   VIEW = v; try { localStorage.setItem('gfc-view', v); } catch(e){}
-  history.replaceState(null, '', v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : location.pathname + location.search);
+  history.replaceState(null, '', v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : location.pathname + location.search);
   if (v === 'tasks' && tasks === null) { $('#main').innerHTML = '<div class="loading">Загрузка задач…</div>'; loadTasks().then(render); }
   render();
 }
@@ -940,9 +942,40 @@ function renderReactions(){
   const groups = []; list.forEach(t => { const g = groups.find(x => x.g===t.g); g ? g.items.push(t) : groups.push({g:t.g, items:[t]}); });
   const card = t => `<article class="topic tweet"><a href="${esc(t.u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(t.img)}" alt=""></a>
     <div class="td">${esc(t.t)}</div><div class="tm"><span class="tag">${esc(t.a)}</span><span class="tag">♥ ${esc(t.l)}</span><a class="src" href="${esc(t.u)}" target="_blank" rel="noopener">открыть ↗</a></div></article>`;
-  return `<section class="tsec"><h2>Твиты для реакций<small>подборка X за 1–17 декабря · ${list.length}</small></h2>
-    <div class="tintro">Залетевшие англоязычные посты по темам созвона. Дарья зачитывает тему и отвечает: соглашается или спорит. Клик по картинке открывает твит. Ветки Threads с обсуждениями добираются в «Документы/твиты для реакций/2026-12-17 Threads».</div>
+  return `<section class="tsec"><h2>Твиты X<small>залетевшие посты без обсуждения · 1–17 декабря · ${list.length}</small></h2>
+    <div class="tintro">Залетевшие англоязычные посты по темам созвона. Дарья зачитывает тему и отвечает: соглашается или спорит. Клик по картинке открывает твит. </div>
     ${groups.map(g=>`<h3>${esc(g.g)}</h3><div class="tgrid">${g.items.map(card).join('')}</div>`).join('')}</section>`;
+}
+/* Ветки Threads для реакций: подборка 17.12.2026 (опись — Документы/твиты для реакций/2026-12-17 Threads/СПИСОК.md, данные — план_запуска/threads.json) */
+const THREADS = [{"id": "w01", "th": "Цели 2027", "u": "careercolin", "url": "https://www.threads.com/@careercolin/post/Dglb6bcEXu8", "t": "What's one thing you're NOT doing again in 2027?", "l": "2,9 тыс.", "r": "690", "dt": "06.12", "top": true, "img": "reactions/2026-12-17-threads/w01_post.jpg", "a": [{"u": "ck71556", "t": "Forgetting to enjoy the present while worrying about the future", "l": "539", "img": "reactions/2026-12-17-threads/w01_a1.jpg"}, {"u": "silent_ghosst", "t": "Over working. I didn't even get to live this year.", "l": "341", "img": "reactions/2026-12-17-threads/w01_a2.jpg"}]}, {"id": "w02", "th": "Цели 2027", "u": "mzkarribaby", "url": "https://www.threads.com/@mzkarribaby/post/Dg34mzYAP20", "t": "What's 1 Thing You want to finally accomplish in 2027?", "l": "204", "r": "160", "dt": "12.12", "top": false, "img": "reactions/2026-12-17-threads/w02_post.jpg", "a": [{"u": "ladylike_aura", "t": "Don't laugh, but I'm going to finally learn how to swim.", "l": "16", "img": "reactions/2026-12-17-threads/w02_a1.jpg"}, {"u": "kimvardamccall", "t": "Go back to school and finish getting my RN degree and love myself more", "l": "4", "img": "reactions/2026-12-17-threads/w02_a2.jpg"}, {"u": "mkhilisha", "t": "I want to get back on track financial after huge job loss", "l": "", "img": "reactions/2026-12-17-threads/w02_a3.jpg"}, {"u": "cammiequeen22", "t": "Get thru failed marriage, be fully healed and made whole again", "l": "", "img": ""}]}, {"id": "w03", "th": "Цели 2027", "u": "melrobbins", "url": "https://www.threads.com/@melrobbins/post/Dg-TTwYApN4", "t": "Before you start making a list of everything you want to accomplish in 2027, ask yourself these questions: (тред из 7 постов)", "l": "2 тыс.", "r": "94", "dt": "15.12", "top": true, "img": "reactions/2026-12-17-threads/w03_post.jpg", "a": [{"u": "melrobbins", "t": "What made me genuinely happy this year?", "l": "585", "img": "reactions/2026-12-17-threads/w03_a1.jpg"}, {"u": "melrobbins", "t": "What did I spend way too much time worrying about?", "l": "180", "img": "reactions/2026-12-17-threads/w03_a2.jpg"}, {"u": "melrobbins", "t": "Who brought out the best in me?", "l": "170", "img": "reactions/2026-12-17-threads/w03_a3.jpg"}, {"u": "melrobbins", "t": "What did I keep putting off that actually matters to me?", "l": "164", "img": "reactions/2026-12-17-threads/w03_a4.jpg"}, {"u": "melrobbins", "t": "What do I want an ordinary day in my life to feel like?", "l": "165", "img": "reactions/2026-12-17-threads/w03_a5.jpg"}, {"u": "melrobbins", "t": "Don't just set goals around what you want to achieve. Set goals around how you want to live.", "l": "281", "img": "reactions/2026-12-17-threads/w03_a6.jpg"}]}, {"id": "w04", "th": "Цели 2027", "u": "awakpenn", "url": "https://www.threads.com/@awakpenn/post/DgiYxa1CNqa", "t": "Every January: \"This is my year.\" Every December: \"Next year is definitely my year.\"", "l": "21,7 тыс.", "r": "54", "dt": "04.12", "top": false, "img": "reactions/2026-12-17-threads/w04_post.jpg", "a": []}, {"id": "w05", "th": "Итоги 2026", "u": "taylerfrancisco", "url": "https://www.threads.com/@taylerfrancisco/post/DghF12IkqDt", "t": "i hope everyone who had their heart absolutely shattered in 2026 gets to experience a level of happiness in 2027 that makes them excited to be alive again.", "l": "8,6 тыс.", "r": "127", "dt": "04.12", "top": false, "img": "reactions/2026-12-17-threads/w05_post.jpg", "a": [{"u": "crazycatriley", "t": "Me, too. 2026 was an awful year for me.", "l": "", "img": ""}, {"u": "lionheart.untamed", "t": "Yes, please. Limping into the new year", "l": "", "img": ""}]}, {"id": "w06", "th": "Итоги 2026", "u": "marshawrightofficial", "url": "https://www.threads.com/@marshawrightofficial/post/DgndLwejYPY", "t": "OK wait... What are you leaving in 2026?", "l": "82", "r": "45", "dt": "06.12", "top": false, "img": "reactions/2026-12-17-threads/w06_post.jpg", "a": [{"u": "andrew.bowsher9", "t": "My sanity / soul", "l": "", "img": ""}, {"u": "drsteamfox", "t": "Dating", "l": "", "img": ""}, {"u": "le_vampire_samourai", "t": "The past; I'm becoming who I'm meant to be and who I've always dreamed of", "l": "", "img": ""}, {"u": "brianbarbeito", "t": "Bad people. Hopefully bad dreams.", "l": "", "img": ""}]}, {"id": "w07", "th": "Итоги 2026", "u": "intellectual_thoughts338", "url": "https://www.threads.com/@intellectual_thoughts338/post/DgS_3lXkRb1", "t": "So what's the biggest lesson you learned in 2026?", "l": "39", "r": "63", "dt": "28.11", "top": false, "img": "reactions/2026-12-17-threads/w07_post.jpg", "a": [{"u": "aicyberiot", "t": "Focus on what I can actually control and don't get sucked into the rest", "l": "", "img": ""}, {"u": "giovannapolek_", "t": "Learning to Love", "l": "", "img": ""}]}, {"id": "w08", "th": "Тридцатые", "u": "henri_vieira", "url": "https://www.threads.com/@henri_vieira/post/DhBal5Yo5gw", "t": "Okay, 1997 babies. Now that we've collectively processed the fact that we're turning 30, what are we leaving behind in our 20s? I'll go first: feeling like I'm running out of time to figure my life out.", "l": "909", "r": "101", "dt": "16.12", "top": true, "img": "reactions/2026-12-17-threads/w08_post.jpg", "a": [{"u": "tin.mi200", "t": "The fear of starting over.", "l": "98", "img": "reactions/2026-12-17-threads/w08_a1.jpg"}, {"u": "henri_vieira", "t": "This one hits home. I'm trying to remind myself that starting over at 30 is better than spending the next 30 years unhappy.", "l": "36", "img": "reactions/2026-12-17-threads/w08_a2.jpg"}, {"u": "yxzyxx", "t": "The pressure and rush to date someone", "l": "32", "img": "reactions/2026-12-17-threads/w08_a3.jpg"}, {"u": "monet222u", "t": "I'm getting too old to keep putting up with shit I don't have to put up with… it's hard trying to stand on your boundaries when it comes to people", "l": "5", "img": "reactions/2026-12-17-threads/w08_a4.jpg"}]}, {"id": "w09", "th": "Тридцатые", "u": "yunxii.chai", "url": "https://www.threads.com/@yunxii.chai/post/Dg1SLHeke1W", "t": "Anyone else in their 30s feeling a little lost sometimes? Watching your friends get married, start families and build their own lives, while you're still trying to figure out love, career, happiness and what comes next. It's a strange feeling, isn't it?", "l": "1,2 тыс.", "r": "123", "dt": "11.12", "top": false, "img": "reactions/2026-12-17-threads/w09_post.jpg", "a": [{"u": "aryncrinn", "t": "I'm less than a year from 40 now, and it still isn't better… Except I don't really have friends my own age to compare to.", "l": "", "img": "reactions/2026-12-17-threads/w09_a1.jpg"}, {"u": "nico.fr87", "t": "Everyone has their own path and pace, it's okay", "l": "", "img": ""}, {"u": "onecrazymadmonkey", "t": "Lost is the foundation of great amazing days to come", "l": "", "img": ""}]}, {"id": "w10", "th": "Женщины и деньги", "u": "iamgiuliaguerrieri", "url": "https://www.threads.com/@iamgiuliaguerrieri/post/Dg5C0stkm5i", "t": "Successful women in your 30s and 40s, what did you stop spending money on as you became wealthier? I'm equally fascinated by what wealthy women don't buy.", "l": "2,8 тыс.", "r": "249", "dt": "13.12", "top": true, "img": "reactions/2026-12-17-threads/w10_post.jpg", "a": [{"u": "kim_gardella", "t": "Getting my nails done. It's too expensive and too time consuming", "l": "1,4 тыс.", "img": "reactions/2026-12-17-threads/w10_a1.jpg"}, {"u": "jescor4", "t": "Buying anything at full price", "l": "444", "img": "reactions/2026-12-17-threads/w10_a2.jpg"}, {"u": "beastelitefit", "t": "I pull in about 300k a year. I buy some clothes second hand and never spend more than 150 on shoes. No designer, no botox, facials, nails. Eat out once a week. Instead I invest a lot: Europe in summer, ski trip in winter… Hubbie and I have $1M+ home.", "l": "399", "img": "reactions/2026-12-17-threads/w10_a3.jpg"}, {"u": "elizabeth.chouculp", "t": "Clothing made of polyester", "l": "308", "img": ""}, {"u": "mandy__denny", "t": "I've become a minimalist and got rid of 80% of my belongings. It has been very freeing. I only want things I love, serve a purpose, and are needed.", "l": "254", "img": "reactions/2026-12-17-threads/w10_a5.jpg"}, {"u": "kimberpeach", "t": "It was definitely more of a question of the price of my time than the price of the service.", "l": "159", "img": "reactions/2026-12-17-threads/w10_a6.jpg"}]}, {"id": "w11", "th": "Окружение", "u": "thejustinwelsh", "url": "https://www.threads.com/@thejustinwelsh/post/Dg2n6CvETRP", "t": "Life hack: Make friends who are 20 years older than you. They'll tell you which of your problems actually matter.", "l": "12,7 тыс.", "r": "168", "dt": "12.12", "top": true, "img": "reactions/2026-12-17-threads/w11_post.jpg", "a": [{"u": "bh_kittens", "t": "Also make friends with people 20 years younger and have them explain what matters to them. Perspective is everything.", "l": "438", "img": "reactions/2026-12-17-threads/w11_a1.jpg"}, {"u": "verdantrn", "t": "Since I'm 70, I make friends with people 30 years YOUNGER than me.", "l": "6", "img": ""}]}, {"id": "w12", "th": "Окружение", "u": "_annamarier", "url": "https://www.threads.com/@_annamarier/post/DTjGpX4D7u-", "t": "Normalize having friends who talk about investments, saving, and long-term goals not just drama. Upgrade your circle.", "l": "13,1 тыс.", "r": "119", "dt": "15.01", "top": false, "img": "reactions/2026-12-17-threads/w12_post.jpg", "a": [{"u": "garymauris", "t": "The fastest way to grow is to surround yourself with people who think long-term.", "l": "3", "img": ""}]}, {"id": "w13", "th": "Окружение", "u": "dsnovella", "url": "https://www.threads.com/@dsnovella/post/Dg-IUp0EcPk", "t": "How are yall making friends as an adult? Because everytime I try to make a new friend, it's always me reaching out and making plans. Then I decide to let them reach out first and I will never talk to them again. It's CRAZY", "l": "340", "r": "99", "dt": "15.12", "top": true, "img": "reactions/2026-12-17-threads/w13_post.jpg", "a": [{"u": "sinicide", "t": "Honestly, I found a reddit post of someone looking to make friends in my city and then I just showed up to play board games with them.", "l": "37", "img": "reactions/2026-12-17-threads/w13_a1.jpg"}, {"u": "pamweakland", "t": "And don't chase one-sided friendships. You will just crush your soul that way. If they wanted to, they would.", "l": "23", "img": "reactions/2026-12-17-threads/w13_a2.jpg"}, {"u": "caitsmith91", "t": "I just don't try anymore. I just hang out with my dogs and husband and kid", "l": "1", "img": ""}]}, {"id": "w14", "th": "Окружение", "u": "blessed.andhealthy", "url": "https://www.threads.com/@blessed.andhealthy/post/Dg1Ez9ymyvc", "t": "How does one make friends in their 30s?🥹", "l": "96", "r": "52", "dt": "11.12", "top": false, "img": "reactions/2026-12-17-threads/w14_post.jpg", "a": [{"u": "adnil_lit", "t": "I'm an introvert, I AVOID people", "l": "6", "img": ""}, {"u": "typical_derrick", "t": "I usually find my friends at work. We actually chill outside of work.", "l": "", "img": ""}]}, {"id": "w15", "th": "Дисциплина", "u": "nannysmachete", "url": "https://www.threads.com/@nannysmachete/post/Dg89jLiIEhE", "t": "\"How do you stay consistent in gym\" — I'm vain 😭🫠", "l": "2,1 тыс.", "r": "168", "dt": "14.12", "top": true, "img": "reactions/2026-12-17-threads/w15_post.jpg", "a": [{"u": "its_danirose", "t": "And when I get a lil too busy?? A dash of starvation", "l": "90", "img": "reactions/2026-12-17-threads/w15_a1.jpg"}, {"u": "enyaupdates", "t": "I want to keep upping my sexiness", "l": "21", "img": ""}]}, {"id": "w16", "th": "Дисциплина", "u": "thrivewithdresosa", "url": "https://www.threads.com/@thrivewithdresosa/post/Dgxj2I1EQf7", "t": "What's the best tip you have for staying consistent in the gym? The quirkier the better. I'm a health coach that helps people build consistent habits & I'm curious what folks are doing :)", "l": "43", "r": "99", "dt": "10.12", "top": false, "img": "reactions/2026-12-17-threads/w16_post.jpg", "a": [{"u": "absolutemtb_", "t": "You just have to do it. Get all your stuff ready the night before so it saves any thinking and tell yourself you'll feel better after going.", "l": "7", "img": "reactions/2026-12-17-threads/w16_a1.jpg"}, {"u": "glust22", "t": "Have a daily workout plan. Know what you plan to do before going, similar to a practice plan.", "l": "1", "img": ""}]}, {"id": "w17", "th": "Дисциплина", "u": "thedankoe", "url": "https://www.threads.com/@thedankoe/post/DgiS6dKlCiT", "t": "It sounds so simple it seems stupid, but you have to do something new if you want to grow. You can't just repeat the same day every day for the rest of your life and expect good to come of it. You need to take on more than you can handle and become the person who can handle it.", "l": "7,5 тыс.", "r": "58", "dt": "04.12", "top": false, "img": "reactions/2026-12-17-threads/w17_post.jpg", "a": [{"u": "lewishowes", "t": "Comfort keeps you safe. Challenge makes you grow. You can't have both at the same time.", "l": "99", "img": "reactions/2026-12-17-threads/w17_a1.jpg"}, {"u": "imjorgecontreras", "t": "Sometimes doing less is the way for growth. Many people are already taking more than they can handle and that is blocking their growth. Pick one more thing, yes. But also ditch 5 other things.", "l": "", "img": "reactions/2026-12-17-threads/w17_a2.jpg"}]}];
+
+let thFilter = '';
+const TH_ORDER = ['Цели 2027','Итоги 2026','Тридцатые','Женщины и деньги','Окружение','Дисциплина'];
+function threadCard(t){
+  const ans = (t.a||[]).map(a => `<li><b>@${esc(a.u)}</b>${a.l?` <span class="muted">♥ ${esc(a.l)}</span>`:''} — ${esc(a.t)}</li>`).join('');
+  const shots = [t.img].concat((t.a||[]).map(a=>a.img)).filter(Boolean);
+  return `<article class="topic thread ${t.top?'top':''}">
+    <div class="tm" style="margin:0"><span class="tag acc both">${esc(t.th)}</span>${t.top?'<span class="tag ok">★ сильная ветка</span>':''}<span class="src">${esc(t.dt||'')}</span></div>
+    <div class="tt"><a href="${esc(t.url)}" target="_blank" rel="noopener">@${esc(t.u)}</a></div>
+    <div class="td">${esc(t.t)}</div>
+    <div class="tm" style="margin:0"><span class="tag">♥ ${esc(t.l||'—')}</span><span class="tag">💬 ${esc(t.r||'—')} ответов</span><a class="src" href="${esc(t.url)}" target="_blank" rel="noopener">открыть ↗</a></div>
+    ${ans?`<ul class="answers">${ans}</ul>`:''}
+    ${shots.length?`<details class="shots"><summary>Скрины поста и ответов (${shots.length})</summary><div class="shotgrid">${shots.map(i=>`<a href="${esc(i)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(i)}" alt=""></a>`).join('')}</div></details>`:''}
+  </article>`;
+}
+function renderTweetsView(){
+  const hit = t => (!thFilter || t.th===thFilter) && (!query || query.split(/\s+/).every(w => [t.t,t.th,t.u,(t.a||[]).map(a=>a.u+' '+a.t).join(' ')].join(' ').toLowerCase().includes(w)));
+  const list = THREADS.filter(hit);
+  const chips = [''].concat(TH_ORDER).map(th => `<button class="filt ${thFilter===th?'on':''}" data-th="${esc(th)}">${th||'Все темы'}<b>${(th?THREADS.filter(t=>t.th===th):THREADS).length}</b></button>`).join('');
+  const groups = TH_ORDER.filter(th => list.some(t=>t.th===th));
+  $('#tweetsView').innerHTML =
+    `<div class="tintro">Ветки для формата «реакция»: пост-вопрос или мысль, под которыми люди спорят. Дарья зачитывает тему, потом читает чужие ответы или спорит с ними.
+     Критерии: много ответов, не мемы, не фан-посты, только темы созвона 13.12. Подборка 17.12.2026; опись — «Документы/твиты для реакций».</div>
+     <div class="bar" style="padding:0 0 12px">${chips}</div>
+     <section class="tsec"><h2>Ветки Threads<small>вопрос → обсуждение · ${list.length}</small></h2>
+     ${list.length ? groups.map(th=>`<h3>${esc(th)}</h3><div class="tgrid">${list.filter(t=>t.th===th).map(threadCard).join('')}</div>`).join('') : '<div class="empty">Ничего не найдено</div>'}</section>` +
+    (thFilter ? '' : renderReactions());
+  $('#tweetsView').querySelectorAll('.filt[data-th]').forEach(b => b.onclick = () => { thFilter = b.dataset.th; renderTweetsView(); });
 }
 function topicCard(t){
   return `<article class="topic ${t.done?'done':''}"><div class="tt">${esc(t.t)}</div><div class="td">${esc(t.d)}</div>
@@ -955,7 +988,7 @@ function renderTopics(){
     const groups = []; list.forEach(t => { const g = groups.find(x => x.g===t.g); g ? g.items.push(t) : groups.push({g:t.g, items:[t]}); });
     return `<section class="tsec"><h2>${title}<small>${sub} · ${list.length}</small></h2>${groups.map(g=>`<h3>${esc(g.g)}</h3><div class="tgrid">${g.items.map(topicCard).join('')}</div>`).join('')}</section>`;
   };
-  const body = section('ny','Новогодние темы','до старта челленджа 11.01') + section('ideas','Идеи для контента','форматы · темы · GFC · правила') + renderReactions();
+  const body = section('ny','Новогодние темы','до старта челленджа 11.01') + section('ideas','Идеи для контента','форматы · темы · GFC · правила');
   $('#topicsView').innerHTML =
     `<div class="tintro">Темы и идеи из созвона Дарьи и Дианы 13.12.2026 (3 ч 27 мин), подборки залетевших твитов 17.12 и распаковки бренда. Цифра в углу карточки — минута созвона или источник.
      Центр всех тем — <b>окружение</b>; новогодние ролики подводят к челленджу (старт 11.01), «+» под рилсом — в каждом втором-третьем.
@@ -966,11 +999,12 @@ function renderTopics(){
 }
 // Вкладка «Темы»: прячем доску/задачи, показываем список; поиск сверху фильтрует темы
 function applyTopicsView(){
-  const on = VIEW === 'topics';
+  const on = VIEW === 'topics' || VIEW === 'tweets';
   ['#bar','#usage','#main'].forEach(sel => $(sel).hidden = on);
-  $('#topicsView').hidden = !on; $('#addBtn').hidden = on; $('#reload').hidden = on;
-  $('#q').placeholder = on ? 'Поиск по темам…' : 'Поиск…';
-  if (on) renderTopics();
+  $('#topicsView').hidden = VIEW !== 'topics'; $('#tweetsView').hidden = VIEW !== 'tweets';
+  $('#addBtn').hidden = on; $('#reload').hidden = on;
+  $('#q').placeholder = VIEW === 'topics' ? 'Поиск по темам…' : VIEW === 'tweets' ? 'Поиск по веткам…' : 'Поиск…';
+  if (VIEW === 'topics') renderTopics(); if (VIEW === 'tweets') renderTweetsView();
 }
 
 /* ===== События ===== */
