@@ -887,7 +887,7 @@ function renderTweetsView(){
     ${T2_BLOCKS.map(([k, title, sub]) => { const items = list2.filter(t => t.kind === k); return items.length ? `<h3>${title} <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· ${sub} · ${items.length}</span></h3><div class="tgrid">${items.map(threadCard).join('')}</div>` : ''; }).join('')}</section>` : '';
   const groups = TH_ORDER.filter(th => list.some(t=>t.th===th));
   $('#tweetsView').innerHTML =
-    `<div class="tintro">Ветки для формата «реакция»: пост-вопрос или мысль, под которыми люди спорят. Пути на доску можно выбирать сразу несколько, карточка остаётся здесь: <b>→ в B-roll</b> — текст поверх видео; <b>→ в яппинг</b> — Дарья говорит на эту тему своими словами (текст попадает в «Сценарий для яппинга»); <b>→ в твиты</b> — Дарья зачитывает пост и отвечает на него или на комментарии. <b>♡</b> — в любимые, из них кнопка «Вытянуть темы» соберёт идеи; <b>💬</b> — собрать самые интересные комментарии с переводом. Отметки общие для всей команды. Критерии: много ответов, не мемы, не фан-посты, только темы созвона 13.12.</div>
+    `
      <div class="bar" style="padding:0 0 12px">${chips}<button class="filt ${likedOnly?'on':''}" data-liked="1" style="margin-left:12px">♥ Любимые<b>${nLiked}</b></button>${nHidden?`<button class="filt ${showHidden?'on':''}" data-hidden="1" style="margin-left:auto">${showHidden?'← к списку':'Скрытые'}<b>${nHidden}</b></button>`:''}</div>
      ${likedOnly ? themesBlock() : ''}
      ${sec2}
