@@ -747,7 +747,7 @@ function renderReactions(){
   const list = TWEETS.filter(t => tvis('x'+t.n) && hit(t)); if (!list.length) return '';
   const groups = []; list.forEach(t => { const g = groups.find(x => x.g===t.g); g ? g.items.push(t) : groups.push({g:t.g, items:[t]}); });
   const card = t => `<article class="topic tweet"><a href="${esc(t.u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(t.img)}" alt=""></a>
-    <div class="td">${tr('x'+t.n, t.t, t.ru)}</div><div class="tm"><button class="filt ru ${(RU.all||RU['x'+t.n])?'on':''}" data-ru="x${t.n}">${(RU.all||RU['x'+t.n])?'Оригинал':'По-русски'}</button>${tweetBtns('x'+t.n)}<span class="tag">${esc(t.a)}</span><span class="tag">♥ ${esc(t.l)}</span><a class="src" href="${esc(t.u)}" target="_blank" rel="noopener">открыть ↗</a></div>${cmtBlock('x'+t.n)}</article>`;
+    <div class="td">${tr('x'+t.n, t.t, t.ru)}</div><div class="tm">${t.ru?`<button class="filt ru ${(RU.all||RU['x'+t.n])?'on':''}" data-ru="x${t.n}">${(RU.all||RU['x'+t.n])?'Оригинал':'По-русски'}</button>`:'<span class="tag">нет перевода</span>'}${tweetBtns('x'+t.n)}<span class="tag">${esc(t.a)}</span><span class="tag">♥ ${esc(t.l)}</span><a class="src" href="${esc(t.u)}" target="_blank" rel="noopener">открыть ↗</a></div>${cmtBlock('x'+t.n)}</article>`;
   return `<section class="tsec"><h2>Твиты X<small>залетевшие посты без обсуждения · 1–17 декабря · ${list.length}</small></h2>
     <div class="tintro">Залетевшие англоязычные посты по темам созвона. Дарья зачитывает тему и отвечает: соглашается или спорит. Клик по картинке открывает твит. </div>
     ${groups.map(g=>`<h3>${esc(g.g)}</h3><div class="tgrid">${g.items.map(card).join('')}</div>`).join('')}</section>`;
@@ -868,7 +868,7 @@ function threadCard(t){
     <div class="tm" style="margin:0"><span class="tag acc both">${esc(t.th)}</span>${t.top?'<span class="tag ok">★ сильная ветка</span>':''}${t.kind==='Германия'?'<span class="tag">немецкий контекст</span>':''}<span class="src">${esc(t.dt||'')}</span></div>
     <div class="tt"><a href="${esc(t.url)}" target="_blank" rel="noopener">@${esc(t.u)}</a></div>
     <div class="td">${tr(t.id, t.t, t.ru)}</div>${t.note?`<div class="muted" style="font-size:12px">💡 ${esc(t.note)}</div>`:''}
-    <div class="tm" style="margin:0"><button class="filt ru ${isRu?'on':''}" data-ru="${t.id}">${isRu?'Оригинал':'По-русски'}</button>${tweetBtns(t.id)}<span class="tag">♥ ${esc(t.l||'—')}</span><span class="tag">💬 ${esc(t.r||'—')} ответов</span><a class="src" href="${esc(t.url)}" target="_blank" rel="noopener">открыть ↗</a></div>
+    <div class="tm" style="margin:0">${t.ru?`<button class="filt ru ${isRu?'on':''}" data-ru="${t.id}">${isRu?'Оригинал':'По-русски'}</button>`:'<span class="tag" title="у поста нет перевода — скажите Claude «переведи посты на доске»">нет перевода</span>'}${tweetBtns(t.id)}<span class="tag">♥ ${esc(t.l||'—')}</span><span class="tag">💬 ${esc(t.r||'—')} ответов</span><a class="src" href="${esc(t.url)}" target="_blank" rel="noopener">открыть ↗</a></div>
     ${ans && !CMT[t.id]?`<ul class="answers">${ans}</ul>`:''}${cmtBlock(t.id)}
     ${shots.length?`<details class="shots"><summary>Скрины поста и ответов (${shots.length})</summary><div class="shotgrid">${shots.map(i=>`<a href="${esc(i)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(i)}" alt=""></a>`).join('')}</div></details>`:''}
   </article>`;
