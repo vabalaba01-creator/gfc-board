@@ -232,7 +232,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .topic .src{margin-left:auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tfoot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;max-width:760px}
 .topics .empty{color:var(--muted);padding:30px 0}
-.topic.thread.top{border-color:var(--accent)}.filt.ru{color:var(--accent);border-color:var(--accent)}.filt.ru.on{background:var(--accent);color:#fff}.topic .tt a{color:inherit;text-decoration:none}.answers{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}.answers li{margin:3px 0}.shots summary{cursor:pointer;font-size:12px;color:var(--muted)}.shotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.shotgrid img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+.topic.thread.top{border-color:var(--accent)}.yapmini{margin-top:6px;font-size:11.5px;color:var(--accent)}details.yap{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}details.yap summary{cursor:pointer;font-weight:500;font-size:13px}details.yap textarea{margin-top:8px;min-height:120px}.filt.ru{color:var(--accent);border-color:var(--accent)}.filt.ru.on{background:var(--accent);color:#fff}.topic .tt a{color:inherit;text-decoration:none}.answers{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}.answers li{margin:3px 0}.shots summary{cursor:pointer;font-size:12px;color:var(--muted)}.shotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.shotgrid img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
 .topic.tweet{padding:10px}.topic.tweet img{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}.topic.tweet .td{padding:0 4px}.topic.tweet .tm{padding:0 4px 2px}
 @media (max-width:640px){.topics{padding:0 16px 24px}.tgrid{grid-template-columns:1fr}}
 </style>
@@ -332,6 +332,11 @@ async function load(){
     else $('#main').innerHTML = '<div class="loading" style="color:var(--warn)">Не удалось загрузить: '+esc(e.message)+'</div>';
   }
 }
+// Сценарий для яппинга хранится в той же ячейке «Сценарий» после разделителя — сервер и таблица не меняются
+const YAP_SEP = '\n\n=== ЯППИНГ (темы для разговора) ===\n';
+function splitScript(v){ const i = String(v||'').indexOf(YAP_SEP.trim()); if (i < 0) return {script: String(v||''), yap: ''};
+  return {script: String(v).slice(0, i).replace(/\s+$/, ''), yap: String(v).slice(i + YAP_SEP.trim().length).replace(/^\s+/, '')}; }
+function joinScript(script, yap){ script = script.replace(/\s+$/, ''); yap = (yap||'').trim(); return yap ? script + YAP_SEP + yap : script; }
 // У старых сценариев ссылка на референс записана в «Заметках к съёмке» — показываем её в колонке «Референс»
 function prep(list){
   list.forEach(it => {
@@ -546,7 +551,8 @@ function renderPipe(){
       : it.processing==='нужен файл' ? `<span style="color:var(--warn)">нужно видео файлом</span>`
       : it.processing && it.processing!=='готово' ? none(esc(it.processing)) : none();
     // 3. Сценарий
-    const sc = it.script ? `<div class="clamp">${esc(it.script)}</div>` : none('ещё не написан');
+    const sp = splitScript(it.script);
+    const sc = (sp.script ? `<div class="clamp">${esc(sp.script)}</div>` : none('ещё не написан')) + (sp.yap ? `<div class="yapmini" title="${esc(sp.yap)}">🎙 яппинг: ${sp.yap.split(/\n/).filter(l=>l.trim()).length} тем</div>` : '');
     // 4. Исходник
     const src = it.source ? `<a class="cell-link" href="${esc(it.source)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎞 исходник</a>`
       : k(it) >= SI.shot ? none('+ добавить ссылку') : none();
@@ -602,7 +608,10 @@ function openCard(key){
   else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${esc(f.text||'— без текста')}</figcaption></figure>`).join('')}</div>`);
   else html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
     : `<div class="muted">${it.processing==='нужен файл'?'Не скачалось по ссылке — перешлите видео боту @reelgfcbot.':it.processing?esc(it.processing):'—'}</div>`);
-  html += sec(3, 'Сценарий для Дарьи', `<textarea id="edScript" placeholder="Перепишите референс под Дарью…">${esc(it.script||'')}</textarea>`);
+  const sp = splitScript(it.script);
+  html += sec(3, 'Сценарий для Дарьи', `<textarea id="edScript" placeholder="Перепишите референс под Дарью…">${esc(sp.script)}</textarea>
+    <details class="yap" ${sp.yap?'open':''}><summary>🎙 Сценарий для яппинга <span class="muted">— темы, на которые Дарья говорит своими словами</span></summary>
+    <textarea id="edYap" placeholder="Одна тема на строку: хук или вопрос, о чём рассказать, к чему подвести…">${esc(sp.yap)}</textarea></details>`);
   html += sec('', 'Подпись к посту', `<textarea id="edCaption" style="min-height:90px">${esc(it.caption||'')}</textarea>`);
   if (it.remarks) html += sec('', 'Заметки к съёмке', txt(it.remarks));
   html += sec(4, 'Исходник', `<input id="edSource" placeholder="Ссылка на исходник на Диске" value="${esc(it.source||'')}">${it.source?`<div style="margin-top:6px"><a href="${esc(it.source)}" target="_blank" rel="noopener">Открыть исходник ↗</a></div>`:''}`);
@@ -621,7 +630,7 @@ function openCard(key){
     catch(err){ e.target.value = typeOf(Object.assign({}, it, {ideaType: prev})); toast('Ошибка: '+err.message); }
   };
   $('#saveCard').onclick = async () => {
-    const fields = { script: $('#edScript').value, caption: $('#edCaption').value, source: $('#edSource').value.trim(), ideaType: $('#edType').value };
+    const fields = { script: joinScript($('#edScript').value, $('#edYap').value), caption: $('#edCaption').value, source: $('#edSource').value.trim(), ideaType: $('#edType').value };
     try { await api({action:'updateCard', card: it.key, fields}); Object.assign(it, fields); toast('Сохранено в таблицу'); render(); }
     catch(e){ toast('Ошибка: '+e.message); }
   };
@@ -748,7 +757,7 @@ function renderTweetsView(){
   $('#tweetsView').innerHTML =
     `<div class="tintro">Ветки для формата «реакция»: пост-вопрос или мысль, под которыми люди спорят. Дарья зачитывает тему, потом читает чужие ответы или спорит с ними.
      Критерии: много ответов, не мемы, не фан-посты, только темы созвона 13.12. Подборка 17.12.2026; опись — «Документы/твиты для реакций».</div>
-     <div class="bar" style="padding:0 0 12px">${chips}<button class="filt ru ${RU.all?'on':''}" data-ru="all" style="margin-left:auto">${RU.all?'Показать оригиналы':'Всё по-русски'}</button></div>
+     <div class="bar" style="padding:0 0 12px">${chips}</div>
      <section class="tsec"><h2>Ветки Threads<small>вопрос → обсуждение · ${list.length}</small></h2>
      ${list.length ? groups.map(th=>`<h3>${esc(th)}</h3><div class="tgrid">${list.filter(t=>t.th===th).map(threadCard).join('')}</div>`).join('') : '<div class="empty">Ничего не найдено</div>'}</section>` +
     (thFilter ? '' : renderReactions());
