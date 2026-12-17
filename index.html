@@ -751,10 +751,16 @@ async function tweetToIdeas(id, btn, kind){
   const note = th ? `${th.t}\n\n${(th.a||[]).map(a => `@${a.u}${a.l?` (♥ ${a.l})`:''}: ${a.t}`).join('\n')}\n\nТема: ${th.th} · ${th.r||'—'} ответов` : `${tw.t}\n\n${tw.a} · ♥ ${tw.l} · тема: ${tw.g}`;
   if (btn) { btn.disabled = true; btn.textContent = 'Добавляю…'; }
   try { const j = await api({action:'addIdea', url: t.url || t.u, note, who: who || 'сайт'});
-        const fields = kind === 'yap' ? {ideaType: 'yap', script: joinScript('', (th ? [th.t].concat((th.a||[]).map(a => '— ' + a.t)) : [tw.t]).join('\n'))} : {ideaType: 'tweet'};
-        await api({action:'updateCard', card: 'idea' + j.id, fields});
+        // Карточка сразу готова к записи: этап «Сценарий», исходник — ссылка на пост, в сценарии — текст, перевод и ответы
+        const url = t.url || t.u, ruT = t.ru || '', ans = th ? (th.a||[]).map(a => `@${a.u}${a.l?` (♥ ${a.l})`:''}: ${a.t}${a.ru?`\n   ↳ ${a.ru}`:''}`).join('\n') : '';
+        const head = th ? `@${th.u} · ${th.th} · ♥ ${th.l||'—'} · ${th.r||'—'} ответов · ${url}` : `${tw.a} · ${tw.g} · ♥ ${tw.l} · ${url}`;
+        const script = kind === 'yap'
+          ? joinScript(`Тема для яппинга (своими словами, не зачитывать)\n${head}`, [t.t, ruT ? '(' + ruT + ')' : ''].concat(th ? (th.a||[]).map(a => '— ' + a.t) : []).filter(Boolean).join('\n'))
+          : `Зачитать пост и ответить\n${head}\n\n${t.t}${ruT ? '\n(' + ruT + ')' : ''}${ans ? '\n\nОтветы под постом:\n' + ans : ''}`;
+        await api({action:'updateCard', card: 'idea' + j.id, fields: {ideaType: kind, script, source: url}});
+        await api({action:'setStage', card: 'idea' + j.id, stage: 'script'});
         SAVED[id] = Object.assign(SAVED[id] || {}, {[kind]: 'idea' + j.id}); saveLS();
-        toast(kind === 'yap' ? 'Добавлено в идеи как тема для яппинга' : 'Добавлено в идеи: зачитать твит'); renderTweetsView(); load(); }
+        toast(kind === 'yap' ? 'На доске: этап «Сценарий», тип яппинг' : 'На доске: этап «Сценарий», зачитать твит'); renderTweetsView(); load(); }
   catch(e){ toast('Ошибка: ' + e.message); renderTweetsView(); }
 }
 const tweetBtns = id => { const sv = typeof SAVED[id] === 'string' ? {tweet: SAVED[id]} : (SAVED[id] || {});
