@@ -299,7 +299,7 @@ const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
 
 let items = [], query = '', stageFilter = '', typeFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
 // Типы идей: разговорный ролик, B-roll (текст поверх кадров), пост (фото / карусель)
-const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разговорный'}, {id:'yap', name:'Яппинг', one:'🗣 яппинг'}, {id:'tweet', name:'Твиты', one:'🐦 твит'}, {id:'broll', name:'B-roll', one:'🎞 B-roll'}, {id:'post', name:'Посты', one:'🖼 пост'}];
+const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разговорный'}, {id:'yap', name:'Яппинг', one:'🗣 яппинг'}, {id:'tweet', name:'Твиты', one:'🐦 зачитать твит'}, {id:'broll', name:'B-roll', one:'🎞 B-roll'}, {id:'post', name:'Посты', one:'🖼 пост'}];
 const typeOf = it => it.ideaType || (it.kind === 'idea' ? 'talking' : (/^\s*post\s*$/i.test(String(it.reelLabel)) ? 'post' : 'talking'));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -743,17 +743,22 @@ try { HIDDEN = JSON.parse(localStorage.getItem('gfc-hidden-tweets') || '{}'); SA
 const saveLS = () => { try { localStorage.setItem('gfc-hidden-tweets', JSON.stringify(HIDDEN)); localStorage.setItem('gfc-saved-tweets', JSON.stringify(SAVED)); } catch(e){} };
 function hideTweet(id, on){ if (on) HIDDEN[id] = 1; else delete HIDDEN[id]; saveLS(); renderTweetsView(); }
 // «→ в идеи»: твит становится идеей на доске с типом «твит»; текст и лучшие ответы — в «Почему нравится»
-async function tweetToIdeas(id, btn){
+// kind: 'tweet' — Дарья зачитывает пост и отвечает; 'yap' — тема для яппинга, говорит своими словами (текст уходит в «Сценарий для яппинга»)
+async function tweetToIdeas(id, btn, kind){
   const th = THREADS.find(t => t.id === id), tw = TWEETS.find(t => 'x' + t.n === id); const t = th || tw; if (!t) return;
+  if (typeof SAVED[id] === 'string') SAVED[id] = {tweet: SAVED[id]};   // старый формат отметки
   const who = (() => { try { return localStorage.getItem('gfc-who') || ''; } catch(e){ return ''; } })();
   const note = th ? `${th.t}\n\n${(th.a||[]).map(a => `@${a.u}${a.l?` (♥ ${a.l})`:''}: ${a.t}`).join('\n')}\n\nТема: ${th.th} · ${th.r||'—'} ответов` : `${tw.t}\n\n${tw.a} · ♥ ${tw.l} · тема: ${tw.g}`;
   if (btn) { btn.disabled = true; btn.textContent = 'Добавляю…'; }
   try { const j = await api({action:'addIdea', url: t.url || t.u, note, who: who || 'сайт'});
-        await api({action:'updateCard', card: 'idea' + j.id, fields: {ideaType: 'tweet'}});
-        SAVED[id] = 'idea' + j.id; saveLS(); toast('Добавлено в идеи как твит'); renderTweetsView(); load(); }
+        const fields = kind === 'yap' ? {ideaType: 'yap', script: joinScript('', (th ? [th.t].concat((th.a||[]).map(a => '— ' + a.t)) : [tw.t]).join('\n'))} : {ideaType: 'tweet'};
+        await api({action:'updateCard', card: 'idea' + j.id, fields});
+        SAVED[id] = Object.assign(SAVED[id] || {}, {[kind]: 'idea' + j.id}); saveLS();
+        toast(kind === 'yap' ? 'Добавлено в идеи как тема для яппинга' : 'Добавлено в идеи: зачитать твит'); renderTweetsView(); load(); }
   catch(e){ toast('Ошибка: ' + e.message); renderTweetsView(); }
 }
-const tweetBtns = id => `<button class="filt act" data-save="${id}" ${SAVED[id]?'disabled':''}>${SAVED[id]?'✓ в идеях':'→ в идеи'}</button><button class="filt act" data-hide="${id}">${HIDDEN[id]?'вернуть':'убрать'}</button>`;   // RU[id] = true — карточка показана по-русски; RU.all — все сразу
+const tweetBtns = id => { const sv = typeof SAVED[id] === 'string' ? {tweet: SAVED[id]} : (SAVED[id] || {});
+  return `<button class="filt act" data-save="${id}" data-kind="yap" title="Тема для разговора своими словами" ${sv.yap?'disabled':''}>${sv.yap?'✓ в яппинге':'→ в яппинг'}</button><button class="filt act" data-save="${id}" data-kind="tweet" title="Дарья зачитывает пост и отвечает" ${sv.tweet?'disabled':''}>${sv.tweet?'✓ в твитах':'→ в твиты'}</button><button class="filt act" data-hide="${id}">${HIDDEN[id]?'вернуть':'убрать'}</button>`; };   // RU[id] = true — карточка показана по-русски; RU.all — все сразу
 const tr = (id, en, ru) => esc((RU.all || RU[id]) && ru ? ru : en);
 function toggleRu(id){ if (id === 'all') { const on = !RU.all; RU = {all: on}; } else { RU[id] = !RU[id]; } renderTweetsView(); }
 const TH_ORDER = ['Цели 2027','Итоги 2026','Тридцатые','Женщины и деньги','Окружение','Дисциплина'];
@@ -778,8 +783,7 @@ function renderTweetsView(){
   const chips = [''].concat(TH_ORDER).map(th => `<button class="filt ${thFilter===th?'on':''}" data-th="${esc(th)}">${th||'Все темы'}<b>${(th?THREADS.filter(t=>t.th===th):THREADS).length}</b></button>`).join('');
   const groups = TH_ORDER.filter(th => list.some(t=>t.th===th));
   $('#tweetsView').innerHTML =
-    `<div class="tintro">Ветки для формата «реакция»: пост-вопрос или мысль, под которыми люди спорят. Дарья зачитывает тему, потом читает чужие ответы или спорит с ними.
-     Критерии: много ответов, не мемы, не фан-посты, только темы созвона 13.12. Подборка 17.12.2026; опись — «Документы/твиты для реакций».</div>
+    `<div class="tintro">Ветки для формата «реакция»: пост-вопрос или мысль, под которыми люди спорят. Два пути на доску: <b>→ в яппинг</b> — Дарья говорит на эту тему своими словами (текст попадает в «Сценарий для яппинга»); <b>→ в твиты</b> — Дарья зачитывает пост и отвечает на него или на комментарии. Критерии: много ответов, не мемы, не фан-посты, только темы созвона 13.12.</div>
      <div class="bar" style="padding:0 0 12px">${chips}${nHidden?`<button class="filt ${showHidden?'on':''}" data-hidden="1" style="margin-left:auto">${showHidden?'← к списку':'Скрытые'}<b>${nHidden}</b></button>`:''}</div>
      <section class="tsec"><h2>${showHidden?'Скрытые':'Ветки Threads'}<small>${showHidden?'убранные вами · нажмите «вернуть»':'вопрос → обсуждение'} · ${list.length}</small></h2>
      ${list.length ? groups.map(th=>`<h3>${esc(th)}</h3><div class="tgrid">${list.filter(t=>t.th===th).map(threadCard).join('')}</div>`).join('') : '<div class="empty">Ничего не найдено</div>'}</section>` +
@@ -787,7 +791,7 @@ function renderTweetsView(){
   $('#tweetsView').querySelectorAll('.filt[data-th]').forEach(b => b.onclick = () => { thFilter = b.dataset.th; renderTweetsView(); });
   $('#tweetsView').querySelectorAll('[data-ru]').forEach(b => b.onclick = e => { e.preventDefault(); toggleRu(b.dataset.ru); });
   $('#tweetsView').querySelectorAll('[data-hide]').forEach(b => b.onclick = () => hideTweet(b.dataset.hide, !HIDDEN[b.dataset.hide]));
-  $('#tweetsView').querySelectorAll('[data-save]').forEach(b => b.onclick = () => tweetToIdeas(b.dataset.save, b));
+  $('#tweetsView').querySelectorAll('[data-save]').forEach(b => b.onclick = () => tweetToIdeas(b.dataset.save, b, b.dataset.kind));
   const hb = $('#tweetsView').querySelector('[data-hidden]'); if (hb) hb.onclick = () => { showHidden = !showHidden; renderTweetsView(); };
   if (showHidden && !Object.keys(HIDDEN).length) { showHidden = false; renderTweetsView(); }
 }
