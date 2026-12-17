@@ -592,7 +592,7 @@ function renderPipe(){
       : it.processing && it.processing!=='готово' ? none(esc(it.processing)) : none();
     // 3. Сценарий
     const sp = splitScript(it.script);
-    const sc = tp ? (tp.comments.length ? `<ol class="cml">${tp.comments.slice(0,4).map(c=>`<li><b>@${esc(c.u)}</b>${c.l?` <span class="muted">♥ ${esc(c.l)}</span>`:''} — ${esc(c.ru||c.t)}</li>`).join('')}</ol>${tp.comments.length>4?`<div class="muted">ещё ${tp.comments.length-4} в карточке</div>`:''}` : none('комментарии не собраны'))
+    const sc = typeOf(it)==='tweet' && !tp ? none('старый формат — откройте карточку и нажмите «Обновить»') : tp ? (tp.comments.length ? `<ol class="cml">${tp.comments.slice(0,4).map(c=>`<li><b>@${esc(c.u)}</b>${c.l?` <span class="muted">♥ ${esc(c.l)}</span>`:''} — ${esc(c.ru||c.t)}</li>`).join('')}</ol>${tp.comments.length>4?`<div class="muted">ещё ${tp.comments.length-4} в карточке</div>`:''}` : none('комментарии не собраны'))
       : (sp.script ? `<div class="clamp">${esc(sp.script)}</div>` : none('ещё не написан')) + (sp.yap ? `<div class="yapmini" title="${esc(sp.yap)}">🎙 яппинг: ${sp.yap.split(/\n/).filter(l=>l.trim()).length} тем</div>` : '');
     // 4. Исходник
     const src = it.source ? `<a class="cell-link" href="${esc(it.source)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎞 исходник</a>`
@@ -653,6 +653,7 @@ function openCard(key){
   if (tp) html += sec(3, 'Зачитать пост', `<div class="txt" style="font-size:15px">${esc(tp.text)}</div>${tp.ru?`<div class="txt muted" style="margin-top:8px">${esc(tp.ru)}</div>`:''}
       <div class="muted" style="margin-top:8px">${esc(tp.meta)}</div>${tp.url?`<div class="links" style="margin-top:6px"><a class="btn" href="${esc(tp.url)}" target="_blank" rel="noopener">Открыть пост со всеми комментариями ↗</a></div>`:''}`) +
     sec('', 'Комментарии для зачитки <span class="muted">— самые залайканные</span>', tp.comments.length ? `<ol class="cml big">${tp.comments.map(c=>`<li><b>@${esc(c.u)}</b>${c.l?` <span class="muted">♥ ${esc(c.l)}</span>`:''} — ${esc(c.t)}${c.ru?`<div class="muted">↳ ${esc(c.ru)}</div>`:''}</li>`).join('')}</ol>` : '<div class="muted">Комментарии не собраны — на вкладке «Твиты» нажмите «💬 собрать комментарии» и отправьте пост заново</div>');
+  if (ty==='tweet' && !tp) html += sec(3, 'Зачитать пост', `<div class="muted">Карточка в старом формате. Нажмите, и я подтяну пост, перевод и самые залайканные комментарии (около 30 секунд).</div><div style="margin-top:8px"><button class="btn primary" id="rebuildTweet">Обновить: собрать пост и комментарии</button></div>`);
   html += sec(tp ? '' : 3, tp ? 'Текст карточки <span class="muted">— как записано в таблице, можно править</span>' : 'Сценарий для Дарьи', `<textarea id="edScript" placeholder="Перепишите референс под Дарью…">${esc(sp.script)}</textarea>
     <details class="yap" ${sp.yap||ty==='yap'?'open':''}><summary>🗣 Сценарий для яппинга <span class="muted">— темы, на которые Дарья говорит своими словами</span></summary>
     <textarea id="edYap" placeholder="Одна тема на строку: хук или вопрос, о чём рассказать, к чему подвести…">${esc(sp.yap)}</textarea></details>`);
@@ -672,6 +673,18 @@ function openCard(key){
     const ideaType = e.target.value, prev = it.ideaType;
     try { await api({action:'updateCard', card: it.key, fields: {ideaType}}); it.ideaType = ideaType; toast('Тип идеи сохранён'); render(); openCard(it.key); }
     catch(err){ e.target.value = typeOf(Object.assign({}, it, {ideaType: prev})); toast('Ошибка: '+err.message); }
+  };
+  if ($('#rebuildTweet')) $('#rebuildTweet').onclick = async () => {
+    const url = it.source || it.url || '';
+    const src = THREADS.concat(THREADS2).find(x => x.url === url) || TWEETS.find(x => x.u === url);
+    if (!src) { toast('Не нашла этот пост на вкладке «Твиты» — отправьте его оттуда заново'); return; }
+    const th = src.id ? src : null, id = src.id || ('x' + src.n), b = $('#rebuildTweet'); b.disabled = true; b.textContent = 'Собираю комментарии…';
+    let comments = CMT[id] ? CMT[id].list : null;
+    if (!comments) { try { const r = (await api({action:'fetchComments', id, url})).item; CMT[id] = {list: r.comments || [], at: r.commentsAt}; comments = CMT[id].list; } catch(e){ console.error(e); } }
+    if (!comments || !comments.length) comments = (th && th.a) || [];
+    const script = buildTweetScript(src, th, comments);
+    try { await api({action:'updateCard', card: it.key, fields: {script, source: url}}); it.script = script; it.source = url; toast('Карточка обновлена'); render(); openCard(it.key); }
+    catch(e){ toast('Ошибка: ' + e.message); b.disabled = false; b.textContent = 'Обновить: собрать пост и комментарии'; }
   };
   $('#saveCard').onclick = async () => {
     const fields = { script: joinScript($('#edScript').value, $('#edYap').value), caption: $('#edCaption').value, source: $('#edSource').value.trim(), ideaType: $('#edType').value };
