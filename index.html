@@ -233,6 +233,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .tfoot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;max-width:760px}
 .topics .empty{color:var(--muted);padding:30px 0}
 .topic.thread.top{border-color:var(--accent)}.yapmini{margin-top:6px;font-size:11.5px;color:var(--accent)}details.yap{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}details.yap summary{cursor:pointer;font-weight:500;font-size:13px}details.yap textarea{margin-top:8px;min-height:120px}.filt.act{font-size:11px;padding:4px 9px}.filt.act:disabled{opacity:.6;cursor:default}.filt.ru{color:var(--accent);border-color:var(--accent)}.filt.ru.on{background:var(--accent);color:#fff}.topic .tt a{color:inherit;text-decoration:none}.answers{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}.answers li{margin:3px 0}.shots summary{cursor:pointer;font-size:12px;color:var(--muted)}.shotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.shotgrid img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+.cml{margin:0;padding-left:18px;font-size:12.5px;line-height:1.45}.cml li{margin:3px 0}.cml.big{font-size:13.5px;line-height:1.5}.cml.big li{margin:8px 0}
 .topic.tweet{padding:10px}.topic.tweet img{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}.topic.tweet .td{padding:0 4px}.topic.tweet .tm{padding:0 4px 2px}
 /* ===== Вкладка «Яппинг» ===== */
 .yapsteps{display:flex;flex-direction:column;gap:8px;max-width:900px}
@@ -352,6 +353,21 @@ async function load(){
     if (/пароль/.test(e.message)) askPass(true);
     else $('#main').innerHTML = '<div class="loading" style="color:var(--warn)">Не удалось загрузить: '+esc(e.message)+'</div>';
   }
+}
+// «Зачитать твит»: в ячейке «Сценарий» — пост, перевод и самые залайканные комментарии в строгом виде, доска их разбирает обратно
+function buildTweetScript(t, th, comments){
+  const url = t.url || t.u, meta = th ? `@${th.u} · ${th.th} · ♥ ${th.l||'—'} · ${th.r||'—'} ответов` : `${t.a} · ${t.g} · ♥ ${t.l}`;
+  const cm = (comments||[]).map((c,i) => `${i+1}. @${c.u}${c.l?` ♥ ${c.l}`:''} — ${String(c.t).replace(/\s*\n\s*/g,' ')}${c.ru?`\n   ↳ ${String(c.ru).replace(/\s*\n\s*/g,' ')}`:''}`).join('\n');
+  return `ЗАЧИТАТЬ ПОСТ И ОТВЕТИТЬ\n${meta}\n${url}\n\nПОСТ:\n${t.t}${t.ru?`\n\nПЕРЕВОД:\n${t.ru}`:''}\n\nКОММЕНТАРИИ (самые залайканные):\n${cm || '—'}`;
+}
+function parseTweetScript(v){
+  v = String(v||''); if (!/^ЗАЧИТАТЬ ПОСТ/.test(v)) return null;
+  const g = (re) => { const m = v.match(re); return m ? m[1].trim() : ''; };
+  const meta = (v.split('\n')[1]||'').trim(), url = g(/^(https?:\/\/\S+)$/m);
+  const text = g(/ПОСТ:\n([\s\S]*?)(?:\n\nПЕРЕВОД:|\n\nКОММЕНТАРИИ)/), ru = g(/ПЕРЕВОД:\n([\s\S]*?)\n\nКОММЕНТАРИИ/);
+  const cmRaw = g(/КОММЕНТАРИИ[^\n]*\n([\s\S]*)$/), comments = [];
+  cmRaw.split('\n').forEach(l => { const m = l.match(/^\d+\.\s+@(\S+?)(?:\s+♥\s+(.+?))?\s+—\s+(.*)$/); if (m) comments.push({u:m[1], l:m[2]||'', t:m[3]}); else { const r = l.match(/^\s+↳\s+(.*)$/); if (r && comments.length) comments[comments.length-1].ru = r[1]; } });
+  return {meta, url, text, ru, comments};
 }
 // Сценарий для яппинга хранится в той же ячейке «Сценарий» после разделителя — сервер и таблица не меняются
 const YAP_SEP = '\n\n=== ЯППИНГ (темы для разговора) ===\n';
@@ -560,6 +576,7 @@ function renderPipe(){
     return head + rowHTML(it);
   }).join('');
   function rowHTML(it){
+    const tp = typeOf(it)==='tweet' ? parseTweetScript(it.script) : null;   // «зачитать твит»: пост + комментарии
     // 1. Идея / референс
     const idea = it.url || it.screenshot || it.note
       ? `${it.screenshot?`<img class="thumb" loading="lazy" src="${esc(it.screenshot)}" alt="">`:''}${it.url?`<a class="cell-link" href="${esc(it.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(it.url)}">${esc(it.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\?.*$/,''))} ↗</a>`:''}${it.note?`<div class="clamp">${esc(it.note)}</div>`:''}${it.who?`<div class="muted">${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:''}`
@@ -570,12 +587,13 @@ function renderPipe(){
       : typeOf(it)==='post' && it.frames && it.frames.length ? `<div class="slides-mini">${it.frames.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div><div class="clamp">${esc(it.frames.map(f=>f.text).filter(Boolean).join(' · '))}</div>`
       : it.transcript ? `<div class="clamp">${esc(it.transcript)}</div>`
       : typeOf(it)==='yap' && !it.url ? none('без референса — темы в сценарии')
-      : typeOf(it)==='tweet' ? `<div class="clamp">${esc(it.note||'')}</div>`
+      : typeOf(it)==='tweet' ? (tp ? `<div class="clamp" style="-webkit-line-clamp:8">${esc(tp.text)}</div>${tp.ru?`<div class="clamp muted" style="margin-top:6px;-webkit-line-clamp:6">${esc(tp.ru)}</div>`:''}` : `<div class="clamp">${esc(it.note||'')}</div>`)
       : it.processing==='нужен файл' ? `<span style="color:var(--warn)">нужно видео файлом</span>`
       : it.processing && it.processing!=='готово' ? none(esc(it.processing)) : none();
     // 3. Сценарий
     const sp = splitScript(it.script);
-    const sc = (sp.script ? `<div class="clamp">${esc(sp.script)}</div>` : none('ещё не написан')) + (sp.yap ? `<div class="yapmini" title="${esc(sp.yap)}">🎙 яппинг: ${sp.yap.split(/\n/).filter(l=>l.trim()).length} тем</div>` : '');
+    const sc = tp ? (tp.comments.length ? `<ol class="cml">${tp.comments.slice(0,4).map(c=>`<li><b>@${esc(c.u)}</b>${c.l?` <span class="muted">♥ ${esc(c.l)}</span>`:''} — ${esc(c.ru||c.t)}</li>`).join('')}</ol>${tp.comments.length>4?`<div class="muted">ещё ${tp.comments.length-4} в карточке</div>`:''}` : none('комментарии не собраны'))
+      : (sp.script ? `<div class="clamp">${esc(sp.script)}</div>` : none('ещё не написан')) + (sp.yap ? `<div class="yapmini" title="${esc(sp.yap)}">🎙 яппинг: ${sp.yap.split(/\n/).filter(l=>l.trim()).length} тем</div>` : '');
     // 4. Исходник
     const src = it.source ? `<a class="cell-link" href="${esc(it.source)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎞 исходник</a>`
       : k(it) >= SI.shot ? none('+ добавить ссылку') : none();
@@ -591,7 +609,7 @@ function renderPipe(){
     const nx = STAGES[k(it)].next;
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
       <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
-          <div class="idea-t">${esc(it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
+          <div class="idea-t">${esc(tp ? tp.text.slice(0, 120) : it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0) + ' refcell')}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
@@ -629,10 +647,13 @@ function openCard(key){
   if (ty==='broll') html += sec(2, 'Текст на экране', it.transcript ? txt(it.transcript) : '<div class="muted">—</div>') +
     ((it.frames||[]).some(f=>f.img) ? sec('', 'Кадры референса', `<div class="slides">${it.frames.filter(f=>f.img).map(f=>`<figure><a href="${esc(f.img)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(f.img)}" alt=""></a>${f.t?`<figcaption class="muted">${esc(f.t)}</figcaption>`:''}</figure>`).join('')}</div>`) : '');
   else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${esc(f.text||'— без текста')}</figcaption></figure>`).join('')}</div>`);
-  else html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
+  else if (ty !== 'tweet') html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
     : `<div class="muted">${it.processing==='нужен файл'?'Не скачалось по ссылке — перешлите видео боту @reelgfcbot.':it.processing?esc(it.processing):'—'}</div>`);
-  const sp = splitScript(it.script);
-  html += sec(3, 'Сценарий для Дарьи', `<textarea id="edScript" placeholder="Перепишите референс под Дарью…">${esc(sp.script)}</textarea>
+  const sp = splitScript(it.script), tp = ty==='tweet' ? parseTweetScript(it.script) : null;
+  if (tp) html += sec(3, 'Зачитать пост', `<div class="txt" style="font-size:15px">${esc(tp.text)}</div>${tp.ru?`<div class="txt muted" style="margin-top:8px">${esc(tp.ru)}</div>`:''}
+      <div class="muted" style="margin-top:8px">${esc(tp.meta)}</div>${tp.url?`<div class="links" style="margin-top:6px"><a class="btn" href="${esc(tp.url)}" target="_blank" rel="noopener">Открыть пост со всеми комментариями ↗</a></div>`:''}`) +
+    sec('', 'Комментарии для зачитки <span class="muted">— самые залайканные</span>', tp.comments.length ? `<ol class="cml big">${tp.comments.map(c=>`<li><b>@${esc(c.u)}</b>${c.l?` <span class="muted">♥ ${esc(c.l)}</span>`:''} — ${esc(c.t)}${c.ru?`<div class="muted">↳ ${esc(c.ru)}</div>`:''}</li>`).join('')}</ol>` : '<div class="muted">Комментарии не собраны — на вкладке «Твиты» нажмите «💬 собрать комментарии» и отправьте пост заново</div>');
+  html += sec(tp ? '' : 3, tp ? 'Текст карточки <span class="muted">— как записано в таблице, можно править</span>' : 'Сценарий для Дарьи', `<textarea id="edScript" placeholder="Перепишите референс под Дарью…">${esc(sp.script)}</textarea>
     <details class="yap" ${sp.yap||ty==='yap'?'open':''}><summary>🗣 Сценарий для яппинга <span class="muted">— темы, на которые Дарья говорит своими словами</span></summary>
     <textarea id="edYap" placeholder="Одна тема на строку: хук или вопрос, о чём рассказать, к чему подвести…">${esc(sp.yap)}</textarea></details>`);
   html += sec('', 'Подпись к посту', `<textarea id="edCaption" style="min-height:90px">${esc(it.caption||'')}</textarea>`);
@@ -830,6 +851,13 @@ async function tweetToIdeas(id, btn, kind){
   const who = (() => { try { return localStorage.getItem('gfc-who') || ''; } catch(e){ return ''; } })();
   const note = th ? `${th.t}\n\n${(th.a||[]).map(a => `@${a.u}${a.l?` (♥ ${a.l})`:''}: ${a.t}`).join('\n')}\n\nТема: ${th.th} · ${th.r||'—'} ответов` : `${tw.t}\n\n${tw.a} · ♥ ${tw.l} · тема: ${tw.g}`;
   if (btn) { btn.disabled = true; btn.textContent = 'Добавляю…'; }
+  let comments = CMT[id] ? CMT[id].list : null;
+  if (kind === 'tweet' && !comments && !CMT_BUSY[id]) {   // для зачитки нужны самые залайканные комментарии — собираем перед отправкой
+    toast('Сначала собираю комментарии… около 30 секунд'); if (btn) btn.textContent = 'Собираю комментарии…';
+    try { const it = (await api({action:'fetchComments', id, url: t.url || t.u})).item; CMT[id] = {list: it.comments || [], at: it.commentsAt, open: true}; comments = CMT[id].list; }
+    catch(e){ console.error(e); comments = null; }
+  }
+  if (!comments || !comments.length) comments = (th && th.a) || [];
   try { const j = await api({action:'addIdea', url: t.url || t.u, note, who: who || 'сайт'});
         // Карточка сразу готова к записи: этап «Сценарий», исходник — ссылка на пост, в сценарии — текст, перевод и ответы
         const url = t.url || t.u, ruT = t.ru || '', ans = th ? (th.a||[]).map(a => `@${a.u}${a.l?` (♥ ${a.l})`:''}: ${a.t}${a.ru?`\n   ↳ ${a.ru}`:''}`).join('\n') : '';
@@ -838,7 +866,7 @@ async function tweetToIdeas(id, btn, kind){
           ? joinScript(`Текст для B-roll (текст поверх видео)\n${head}`, [t.t, ruT ? '(' + ruT + ')' : ''].filter(Boolean).join('\n'))
           : kind === 'yap'
           ? joinScript(`Тема для яппинга (своими словами, не зачитывать)\n${head}`, [t.t, ruT ? '(' + ruT + ')' : ''].concat(th ? (th.a||[]).map(a => '— ' + a.t) : []).filter(Boolean).join('\n'))
-          : `Зачитать пост и ответить\n${head}\n\n${t.t}${ruT ? '\n(' + ruT + ')' : ''}${ans ? '\n\nОтветы под постом:\n' + ans : ''}`;
+          : buildTweetScript(t, th, comments);
         await api({action:'updateCard', card: 'idea' + j.id, fields: {ideaType: kind, script, source: url}});
         await api({action:'setStage', card: 'idea' + j.id, stage: 'script'});
         SAVED[id] = Object.assign(SAVED[id] || {}, {[kind]: 'idea' + j.id}); setReactRemote(id, {saved: {[kind]: 'idea' + j.id}});
