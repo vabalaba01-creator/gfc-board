@@ -133,6 +133,27 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .chip.warn{background:transparent;border:1px solid var(--warn);color:var(--warn)}
 .emptycol{color:var(--muted);font-size:12px;text-align:center;padding:24px 10px;line-height:1.6}
 
+/* ===== Задачи команды (канбан) ===== */
+.views{margin-right:4px}
+.board.tasks .col{flex:1 1 300px;min-width:280px}
+.col-h .sw{display:inline-block;width:9px;height:9px;border-radius:50%}
+.tcard .t{-webkit-line-clamp:4}
+.tcard .meta{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.tcard .due{font-variant-numeric:tabular-nums}
+.tcard .due.late{color:var(--warn);font-weight:500}
+.tcard.done .t{text-decoration:line-through;color:var(--muted)}
+.who{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.who i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.blk{font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.addcard{border:1px dashed var(--line);background:none;border-radius:12px;padding:9px;color:var(--muted);cursor:pointer;font-size:12.5px}
+.addcard:hover{border-color:var(--accent);color:var(--ink)}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.pick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sec select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card)}
+.trow{display:flex;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+
 /* ===== Карточка ===== */
 .scrim{position:fixed;inset:0;background:rgba(30,20,10,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -189,12 +210,36 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   .pipe td:first-child{width:180px;min-width:180px}
   .metrics{grid-template-columns:repeat(2,1fr)}
 }
+
+/* ===== Вкладка «Темы» ===== */
+[hidden]{display:none!important}
+.topics{flex:1;min-height:0;overflow:auto;padding:0 24px 32px}
+.tintro{max-width:760px;color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0 18px}
+.tsec h2{font:italic 500 24px/1.1 "Playfair Display",serif;margin:22px 0 6px}
+.tsec h2 small{display:block;font:300 11.5px Sora;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.tsec h3{font:600 10.5px Sora;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.topic.done{opacity:.6}
+.topic .tt{font:italic 500 17px/1.25 "Playfair Display",serif}
+.topic .td{font-size:12.5px;line-height:1.5}
+.topic .tm{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:auto}
+.tag{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--muted);white-space:nowrap}
+.tag.acc.me{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tag.acc.gfc{background:#dfe7f0;color:#3f5f84;border-color:transparent}
+.tag.acc.both{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.tag.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.topic .src{margin-left:auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tfoot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;max-width:760px}
+.topics .empty{color:var(--muted);padding:30px 0}
+@media (max-width:640px){.topics{padding:0 16px 24px}.tgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
   <h1>Контент-доска <small>Global Female Club</small></h1>
   <div class="tools">
+    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button></div>
     <input class="search" id="q" placeholder="Поиск…" autocomplete="off">
     <button class="btn" id="reload" title="Обновить">↻</button>
     <button class="btn primary" id="addBtn">+ Идея</button>
@@ -203,6 +248,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <div class="bar" id="bar"></div>
 <div class="usage" id="usage"></div>
 <main id="main"><div class="loading">Загрузка…</div></main>
+<div class="topics" id="topicsView" hidden></div>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
@@ -276,6 +322,7 @@ async function load(){
   try {
     const j = await api({action:'list'});
     items = prep(j.items); SHEET_URL = j.sheetUrl || ''; USAGE = j.usage || {};
+    if (VIEW === 'tasks') await loadTasks();
     render();
   } catch(e){
     if (/пароль/.test(e.message)) askPass(true);
@@ -298,7 +345,7 @@ async function tryPass(){
   PASS = $('#gPass').value.trim();
   try { const j = await api({action:'list'}); items = prep(j.items); SHEET_URL = j.sheetUrl||''; USAGE = j.usage || {};
         try { localStorage.setItem('gfc-pass', PASS); } catch(e){}
-        $('#gate').classList.remove('on'); render(); }
+        $('#gate').classList.remove('on'); if (VIEW === 'tasks') await loadTasks(); render(); }
   catch(e){ askPass(true); }
 }
 
@@ -345,8 +392,120 @@ function renderUsage(){
     (USAGE.at ? `<span>обновлено ${USAGE.at}</span>` : '');
 }
 function render(){
+  document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
+  applyTopicsView(); if (VIEW === 'topics') return;
+  $('#addBtn').textContent = VIEW === 'tasks' ? '+ Задача' : '+ Идея';
+  if (VIEW === 'tasks') { $('#usage').innerHTML = ''; renderTasksBar(); renderTasks(); return; }
   renderBar(); renderUsage();
   renderPipe();
+}
+
+/* ===== Задачи команды: канбан. Хранятся в листе «Задачи» той же таблицы ===== */
+let VIEW = 'pipe', tasks = null, whoFilter = '';
+try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
+const PEOPLE = [{n:'Дарья', c:'#6F93BE'}, {n:'Диана', c:'#5F8F4E'}, {n:'Аня', c:'#C78A00'}, {n:'Все', c:'#9a6b4f'}];
+const TSTATUS = [{id:'todo', name:'Не начато', c:'#C9BBA8'}, {id:'doing', name:'В работе', c:'#D2A867'}, {id:'done', name:'Готово', c:'#7FA86E'}];
+const BLOCKS = ['Решения и стратегия', 'Воронка и челлендж', 'Контент Дарьи', 'Аккаунт GFC', 'Организация'];
+const whoList = t => String(t.who || '').split(/\s*,\s*/).filter(Boolean);
+const pColor = n => (PEOPLE.find(p => p.n === n) || {c:'#999'}).c;
+const todayISO = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const MON = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const dueTxt = s => { const m = String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m ? (+m[3])+' '+MON[+m[2]-1] : String(s||''); };
+const isLate = t => t.status !== 'done' && /^\d{4}-\d\d-\d\d$/.test(t.due) && t.due < todayISO();
+
+async function loadTasks(){
+  try { const j = await api({action:'listTasks'}); tasks = j.tasks || []; }
+  catch(e){ if (/пароль/.test(e.message)) { askPass(true); return; } toast('Задачи не загрузились: '+e.message); tasks = tasks || []; }
+}
+function setView(v){
+  VIEW = v; try { localStorage.setItem('gfc-view', v); } catch(e){}
+  history.replaceState(null, '', v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : location.pathname + location.search);
+  if (v === 'tasks' && tasks === null) { $('#main').innerHTML = '<div class="loading">Загрузка задач…</div>'; loadTasks().then(render); }
+  render();
+}
+function tmatch(t){
+  if (whoFilter && !whoList(t).includes(whoFilter) && !whoList(t).includes('Все')) return false;
+  if (!query) return true;
+  const hay = [t.title, t.note, t.who, t.block].join(' ').toLowerCase();
+  return query.split(/\s+/).every(w => hay.includes(w));
+}
+function renderTasksBar(){
+  const list = tasks || [], late = list.filter(t => isLate(t) && tmatch(t)).length;
+  const n = p => list.filter(t => whoList(t).includes(p) || whoList(t).includes('Все')).length;
+  $('#bar').innerHTML = `<button class="filt ${whoFilter===''?'on':''}" data-w="">Все<b>${list.length}</b></button>` +
+    PEOPLE.slice(0,3).map(p => `<button class="filt ${whoFilter===p.n?'on':''}" data-w="${p.n}"><span class="sw" style="background:${p.c}"></span>${p.n}<b>${n(p.n)}</b></button>`).join('') +
+    (late ? `<span class="muted" style="color:var(--warn);margin-left:8px">просрочено: ${late}</span>` : '') +
+    `<span class="status"><span>Перетащите карточку в другую колонку, чтобы сменить статус</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
+  $('#bar').querySelectorAll('.filt').forEach(b => b.onclick = () => { whoFilter = b.dataset.w; render(); });
+}
+function renderTasks(){
+  if (tasks === null) { $('#main').innerHTML = '<div class="loading">Загрузка задач…</div>'; return; }
+  const sorted = tasks.filter(tmatch).slice().sort((a,b) => String(a.due||'9').localeCompare(String(b.due||'9')) || (+a.order||0) - (+b.order||0));
+  const card = t => `<div class="card tcard ${t.status}" draggable="true" data-id="${esc(t.id)}">
+      <div class="t">${esc(t.title)}</div>
+      <div class="meta">${whoList(t).map(w=>`<span class="who"><i style="background:${pColor(w)}"></i>${esc(w)}</span>`).join('')}
+        ${t.due?`<span class="due ${isLate(t)?'late':''}">${isLate(t)?'просрочено · ':''}${esc(dueTxt(t.due))}</span>`:''}
+        ${t.block?`<span class="blk">${esc(t.block)}</span>`:''}</div></div>`;
+  $('#main').innerHTML = `<div class="board tasks">${TSTATUS.map(s => {
+    const list = sorted.filter(t => (t.status || 'todo') === s.id);
+    return `<section class="col" data-st="${s.id}"><div class="col-h"><span class="sw" style="background:${s.c}"></span><h2>${s.name}</h2><span class="n">${list.length}</span></div>
+      <div class="cards">${list.map(card).join('') || '<div class="emptycol">Пусто</div>'}${s.id==='todo'?'<button class="addcard" id="addTask">+ Задача</button>':''}</div></section>`;
+  }).join('')}</div>`;
+  $('#main').querySelectorAll('.tcard').forEach(c => {
+    c.onclick = () => openTask(c.dataset.id);
+    c.ondragstart = e => { e.dataTransfer.setData('text/plain', c.dataset.id); c.classList.add('dragging'); };
+    c.ondragend = () => c.classList.remove('dragging');
+  });
+  $('#main').querySelectorAll('.col').forEach(col => {
+    col.ondragover = e => { e.preventDefault(); col.classList.add('over'); };
+    col.ondragleave = () => col.classList.remove('over');
+    col.ondrop = e => { e.preventDefault(); col.classList.remove('over'); const t = tasks.find(x => x.id === e.dataTransfer.getData('text/plain')); if (t) setTaskStatus(t, col.dataset.st); };
+  });
+  if ($('#addTask')) $('#addTask').onclick = () => openTask(null);
+}
+async function saveTaskRemote(t){
+  const j = await api({action:'saveTask', task: t}); t.id = j.id; return t;
+}
+async function setTaskStatus(t, st){
+  if (t.status === st) return;
+  const prev = t.status; t.status = st; render();
+  try { await saveTaskRemote(t); toast(`«${t.title.slice(0,40)}» → ${TSTATUS.find(s=>s.id===st).name}`); }
+  catch(e){ t.status = prev; render(); toast('Ошибка: '+e.message); }
+}
+function openTask(id){
+  const t = id ? tasks.find(x => x.id === id) : {id:'', title:'', who: whoFilter || '', status:'todo', block:'', due:'', note:'', src:'', order: String(Date.now())};
+  if (!t) return;
+  $('#dTitle').textContent = id ? 'Задача' : 'Новая задача';
+  const who = new Set(whoList(t));
+  const sec = (h, inner) => `<div class="sec"><h4>${h}</h4>${inner}</div>`;
+  $('#dBody').innerHTML =
+    sec('Задача', `<textarea id="tTitle" style="min-height:70px">${esc(t.title)}</textarea>`) +
+    sec('Статус', `<div class="pick" id="tStatus">${TSTATUS.map(s=>`<button type="button" data-v="${s.id}" class="${t.status===s.id?'on':''}">${s.name}</button>`).join('')}</div>`) +
+    sec('Кто делает', `<div class="pick" id="tWho">${PEOPLE.map(p=>`<button type="button" data-v="${p.n}" class="${who.has(p.n)?'on':''}"><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${p.c}"></span>${p.n}</button>`).join('')}</div>`) +
+    sec('Срок', `<input id="tDue" type="date" value="${esc(/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:'')}">`) +
+    sec('Блок', `<select id="tBlock"><option value="">—</option>${BLOCKS.map(b=>`<option ${t.block===b?'selected':''}>${b}</option>`).join('')}</select>`) +
+    sec('Пояснение', `<textarea id="tNote" style="min-height:110px">${esc(t.note)}</textarea>`) +
+    (t.src ? `<div class="muted">Обсуждали на созвоне 13.12 · ${esc(t.src)}</div>` : '') +
+    (t.updated ? `<div class="muted">Изменено ${esc(t.updated)}</div>` : '') +
+    `<div class="trow">${id?'<button class="btn danger" id="tDel">Удалить</button>':'<span></span>'}<button class="btn primary" id="tSave">Сохранить</button></div>`;
+  $('#tStatus').querySelectorAll('button').forEach(b => b.onclick = () => { $('#tStatus').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); });
+  $('#tWho').querySelectorAll('button').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  $('#tSave').onclick = async () => {
+    const title = $('#tTitle').value.trim(); if (!title) { toast('Напишите, что нужно сделать'); return; }
+    const next = Object.assign({}, t, { title, note: $('#tNote').value.trim(), due: $('#tDue').value, block: $('#tBlock').value,
+      status: ($('#tStatus .on')||{}).dataset?.v || 'todo', who: [...$('#tWho').querySelectorAll('.on')].map(b=>b.dataset.v).join(', ') });
+    $('#tSave').disabled = true;
+    try { await saveTaskRemote(next); if (id) Object.assign(t, next); else tasks.push(next); closeAll(); render(); toast('Задача сохранена'); }
+    catch(e){ $('#tSave').disabled = false; toast('Ошибка: '+e.message); }
+  };
+  if ($('#tDel')) $('#tDel').onclick = async e => {
+    const b = e.currentTarget;
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Точно удалить? Нажмите ещё раз'; setTimeout(()=>{ if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Удалить'; } }, 4000); return; }
+    try { await api({action:'deleteTask', id: t.id}); tasks = tasks.filter(x => x !== t); closeAll(); render(); toast('Задача удалена'); }
+    catch(err){ toast('Ошибка: '+err.message); }
+  };
+  $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden','false');
+  if (!id) setTimeout(()=>$('#tTitle').focus(), 60);
 }
 
 // Полоска пути: у каждого этапа свой цвет (насыщенный вариант цвета строки), пройденные — яркие, впереди — бледные
@@ -491,12 +650,96 @@ async function moveTo(it, stage){
   catch(e){ it.stage = prev; render(); toast('Ошибка: '+e.message); }
 }
 
+/* ===== Вкладка «Темы»: темы и идеи контента из созвона 13.12.2026 (Дарья + Диана), подборки твитов 17.12 и распаковки бренда.
+   Статичный список: правится в этом файле (сказать Claude «добавь тему …»), в таблицу не пишется. ===== */
+const TOPIC_FORMATS = {yap:'🎙 яппинг', th:'🎬 talking head', broll:'🎞 B-roll', post:'🖼 пост / карусель', react:'💬 реакция', lead:'🧲 лид-магнит', life:'🏔 день из жизни', split:'▦ экран 1/10·5/10·10/10'};
+const TOPIC_ACC = {me:'личная страница', gfc:'GFC', both:'обе страницы'};
+const TOPICS = [
+ {sec:'ny', g:'Итоги года', t:'Готова посмотреть в зеркало и увидеть всю правду?', d:'Подводим итоги года честно: что получилось, что нет и почему. Подвод к лид-магниту «Аудит жизни» (1–2 страницы, частичный результат) и дальше — к челленджу.', f:['th','lead'], a:'me', src:'1:36'},
+ {sec:'ny', g:'Итоги года', t:'Этот год меня почти убил. В следующем убиваю я', d:'Год, который выжал: признать усталость и вернуть искру. Хук из залетевших твитов (25K и 10K лайков) — можно зачитать и дать свой ответ.', f:['yap','react'], a:'me', src:'твиты 01–02'},
+ {sec:'ny', g:'Итоги года', t:'Решения — это порталы', d:'Одно решение, которое поменяло год. Своя история: решение переизобрести себя (линия «3% шанса», пять переизобретений — только публичная версия).', f:['yap'], a:'me', src:'твит 03 · распаковка'},
+ {sec:'ny', g:'Цели и срыв', t:'Ты снова не дошла до целей этого года. Знаешь почему?', d:'Главная боль ЦА перед Новым годом: фрустрация «опять не достигла». Ответ не «мало дисциплины», а «не было окружения». Призыв «+» на челлендж.', f:['th'], a:'me', src:'27:39 · 1:31'},
+ {sec:'ny', g:'Цели и срыв', t:'Как поставить цели на год, чтобы не сорваться в январе', d:'Ставим цели вместе, разбиваем, и первые 10 дней рядом есть кто-то, чтобы ты не сорвалась — это и есть челлендж, потом сообщество. Центральный ролик-воронка.', f:['th'], a:'me', src:'28:00'},
+ {sec:'ny', g:'Цели и срыв', t:'Январь: «новый год — новая я». Декабрь: …', d:'Все начинают в январе, к февралю залы пустеют. Почему так и что делаем иначе. Мем на 22K лайков и твит про залы в январе — повод для реакции.', f:['react','yap'], a:'me', src:'твиты 04–05'},
+ {sec:'ny', g:'Цели и срыв', t:'Календарь не меняет жизнь. Меняет окружение', d:'Люди веками настроены «с нового года всё по-новому». Использовать это окно честно: Новый год — рамка, не волшебство. Поэтому — челлендж и клуб.', f:['th','yap'], a:'me', src:'1:23'},
+ {sec:'ny', g:'Цели и срыв', t:'Впервые январь будет не перезагрузкой, а продолжением', d:'Для тех, у кого год был хорошим: как не потерять темп и не начинать с нуля. Хук на 14K лайков.', f:['yap'], a:'me', src:'твит 06'},
+ {sec:'ny', g:'Цели и срыв', t:'Если 2026 был не твоим годом', d:'Терпение и дисциплина вместо самобичевания. Своя история года, когда «не получилось», и что из него выросло.', f:['yap'], a:'me', src:'твит 08'},
+ {sec:'ny', g:'Цели и срыв', t:'Карта желаний не из красивых картинок, а из конкретных задач', d:'Как Дарья делает vision board: не вдохновение, а задачи на год. Лид-магнит — таблица. Продолжение серии Vision boards (Ролик 72).', f:['th','lead'], a:'me', src:'1:35'},
+ {sec:'ny', g:'Конец года на работе', t:'Как «переварить» гору задач в конце года', d:'Немецкое слово verstoffwechseln («метаболизировать»): когда ничего не успеваешь и горят сроки — метод из корпоративной жизни. Личный опыт руководителя. Сводится к тому, что это делается вместе — на челлендже.', f:['yap'], a:'me', src:'1:22 · 1:28'},
+ {sec:'ny', g:'Конец года на работе', t:'Моя двойная жизнь: VP днём, клуб вечером', d:'Почему при полной занятости решила строить сообщество именно сейчас. Хук-представление «кто я», чтобы слушали дальше.', f:['yap'], a:'me', src:'1:07 · 1:27'},
+ {sec:'ny', g:'Окружение', t:'Окружи себя теми, кто выше — и у тебя не останется выбора, кроме как дотянуться', d:'Центр «цветка» всех тем — окружение. Почему одна не доходишь до цели и как выглядит правильный круг. Залетевшие твиты (4–9K) для реакции.', f:['yap','react'], a:'both', src:'43:47 · твиты 13–16'},
+ {sec:'ny', g:'Окружение', t:'Чего мне не хватало, чтобы доходить до цели: не мотивации, а людей рядом', d:'Своя история: амбиция была всегда, окружения не было. «У меня не проблема амбиции — проблема окружения». GFC — окружение, которое строю для собственной амбиции.', f:['th','yap'], a:'me', src:'1:24 · распаковка'},
+ {sec:'ny', g:'Рождество и горы', t:'Серия под ёлкой: последняя неделя года дома', d:'Дарья дома до 22.12. Снять серию новогодних talking heads и яппингов дома на однотонном фоне: итоги, цели, срыв в январе → челлендж.', f:['th','yap','life'], a:'me', src:'1:24:39'},
+ {sec:'ny', g:'Рождество и горы', t:'Итоги года на склоне: яппинг в горах', d:'23.12–03.01 Дарья в горах: куча локаций. Сесть красиво в кадр и говорить по шаблону яппинга. Список идей для гор делает Диана (задача t26).', f:['yap','life'], a:'me', src:'4:21 · 3:09'},
+ {sec:'ny', g:'Рождество и горы', t:'День из жизни в горах', d:'Формат «день из жизни» идеально ложится на горы: утро, склон, работа с ноутбуком, вечер. Без сценария, живой контент.', f:['life'], a:'me', src:'3:10'},
+ {sec:'ny', g:'Лид-магниты под Новый год', t:'Аудит жизни / Итоги года', d:'1–2 страницы, частичный результат. Идея: страница (можно в ChatGPT/Claude), которая подводит итоги твоего года. Идея — Дарья, дизайн — Диана.', f:['lead'], a:'both', src:'1:36–1:37'},
+ {sec:'ny', g:'Лид-магниты под Новый год', t:'Топ-5 книг года · чек-лист · план нового года', d:'Запасные лид-магниты из списка Дарьи. Каждый — отдельный пост на GFC + рилс на личной странице, который к нему ведёт.', f:['lead','post'], a:'both', src:'1:37:33'},
+ {sec:'ny', g:'Лид-магниты под Новый год', t:'«Не новогоднее обещание. Решение.»', d:'Сделано: B-roll Comeback (Ролик, Диск GFC). Пример новогоднего B-roll со смыслом «в сердце», под которым отмечают подруг.', f:['broll'], a:'gfc', src:'готово 15.12', done:true},
+
+ {sec:'ideas', g:'Форматы', t:'Яппинг по шаблону', d:'Хук на 3 секунды (факт или история) → боль ЦА → «почему досмотреть» → живая история как подруге → призыв («+», сохранить, описание). Сначала один тестовый ролик до 10 минут, после «ок» — сериями. Монтаж простой: нарезка, субтитры, иногда картинка.', f:['yap'], a:'me', src:'1:29–1:35 · 2:56'},
+ {sec:'ideas', g:'Форматы', t:'Реакция: видео и ветки, с которыми Дарья не согласна', d:'Аня ищет видео; подборка твитов и веток Threads — в «Документы/твиты для реакций». Дарья зачитывает тему, читает чужие комментарии или спорит. Провокации для спора: «30 для женщины — как 60 для мужчины», «встречайся с 21-летними».', f:['react'], a:'me', src:'3:10:28 · твиты 23, 26'},
+ {sec:'ideas', g:'Форматы', t:'Экран на три части: 1/10 · 5/10 · 10/10', d:'Формат Марии Менгли: ждёшь, что будет в третьей части. Дарья очень хочет попробовать. Главное — смысл для ЦА, а не просто лайки. Тест — Диана (задача t29).', f:['split'], a:'me', src:'59:16 · 1:01'},
+ {sec:'ideas', g:'Форматы', t:'Инсайт: «мне потребовалось 5 лет, чтобы понять это»', d:'Формат №26 из таблицы форматов: главный урок или момент, когда «дошло», и что поменялось после. Начинать с триггерного заголовка из PDF «триггерные заголовки».', f:['yap','th'], a:'me', src:'3:12–3:14'},
+ {sec:'ideas', g:'Форматы', t:'Вопрос-ответ', d:'Формат, который Дарье всегда нравился. Вопросы брать из комментариев и веток Threads (посты-вопросы с сотнями ответов).', f:['yap'], a:'me', src:'3:10:28'},
+ {sec:'ideas', g:'Форматы', t:'Talking heads — меньше, но как продуманные воронки', d:'Каждый ролик: хук, боли, польза, призыв. Реальные комментарии и скрины вместо сгенерированных картинок, музыку и вставки проверять вручную. Прописанные ролики — только там, где они ведут в воронку.', f:['th'], a:'me', src:'7:29 · 10:50'},
+ {sec:'ideas', g:'Форматы', t:'Пробные рилсы → общий аккаунт', d:'Сначала выкладывать в пробные (trial) рилсы, результат смотреть не раньше чем через 24 часа, потом переносить в общий.', f:['th','yap'], a:'me', src:'21:05'},
+
+ {sec:'ideas', g:'Темы-лепестки (центр — окружение)', t:'Дисциплина vs мотивация', d:'«Дисциплина — помнить, кем ты сказала, что хочешь быть». Спор про зал в 5 утра (1000 ответов): «это не дисциплина, это недосып». Можно как реакцию.', f:['yap','react','broll'], a:'both', src:'твиты 09–12 · B-roll 3 готов'},
+ {sec:'ideas', g:'Темы-лепестки (центр — окружение)', t:'Тридцатые: «они соврали — в 30 ты только узнаёшь, кто ты»', d:'Одиночество в 30 vs неправильный брак в 20, «тебе 34 — ещё есть время», начать заново в 30. Самая живая тема в подборке (6 веток, до 24K лайков). Пост «Single in your thirties» в работе.', f:['yap','react','post'], a:'both', src:'твиты 17–21'},
+ {sec:'ideas', g:'Темы-лепестки (центр — окружение)', t:'Женщины и деньги', d:'«2027 — год, когда ты перестанешь переживать о деньгах». Ветка Threads: успешные женщины 30–40, на что перестали тратить, разбогатев (249 ответов). Амбиция без извинений, «лучше буду богатой, чем всеобщей любимицей».', f:['yap','react','post'], a:'both', src:'твиты 24–25 · Threads'},
+ {sec:'ideas', g:'Темы-лепестки (центр — окружение)', t:'Люди глючат, когда видят женщину, которая получает то, что хочет', d:'Про реакцию окружения на амбициозную женщину и зачем нужен круг, где это норма.', f:['yap'], a:'both', src:'твит 24'},
+ {sec:'ideas', g:'Темы-лепестки (центр — окружение)', t:'Почему я решила создать клуб', d:'Главная история личного бренда: непринадлежность, которая 30 лет была болью, стала суперсилой; строю окружение, которого не было. Только публичные пункты распаковки.', f:['yap','th'], a:'me', src:'1:08:47 · распаковка'},
+ {sec:'ideas', g:'Темы-лепестки (центр — окружение)', t:'3% шанса стать той, кто я сегодня — и я всё ещё строю', d:'Легенда-линия бренда. Хук-представление для яппинга: кто я, почему меня стоит слушать (руководитель, пять переизобретений).', f:['yap'], a:'me', src:'распаковка §1.3'},
+ {sec:'ideas', g:'Темы-лепестки (центр — окружение)', t:'Как организовать день и жизнь, когда работаешь 50 часов', d:'Расписание дня, энергия, делегирование — то, что Дарья делает как VP. Диана: «челлендж, расписание дня — это очень важно, и почему к этому стремиться».', f:['yap','th'], a:'me', src:'1:25:52'},
+ {sec:'ideas', g:'Темы-лепестки (центр — окружение)', t:'Инсайт, который всё поменял', d:'Из списка Дарьи для яппинга (задача t19): 5–10 своих историй по таблице форматов и триггерным заголовкам.', f:['yap'], a:'me', src:'3:10:58'},
+
+ {sec:'ideas', g:'GFC: страница сообщества', t:'Цитаты, которые залетают', d:'Как у Female Invest и Natalie Ellis: простые цитаты + немного живого контента. Дизайн упростить: крупный шрифт, синий элемент бренда, чтобы отличаться от «красных» конкурентов.', f:['post'], a:'gfc', src:'34:14 · 46:43 · 3:01'},
+ {sec:'ideas', g:'GFC: страница сообщества', t:'B-roll со смыслом «в самое сердце»', d:'Видео девушек (старые съёмки, Пинтерест) + одна фраза, под которой отмечают подруг. Так росли Her Thirties: с 100K до 800K за год. Чередуем шрифты Inter / Serif. 6 B-roll уже сданы.', f:['broll'], a:'gfc', src:'40:32 · 3:02'},
+ {sec:'ideas', g:'GFC: страница сообщества', t:'Карусели с лид-магнитами', d:'Полезные карусели, которые ведут в воронку: забрать лид-магнит → челлендж. Один лид-магнит = пост на GFC + рилс на личной.', f:['post','lead'], a:'gfc', src:'46:13 · 1:38'},
+ {sec:'ideas', g:'GFC: страница сообщества', t:'Закреп с бесплатными ресурсами', d:'Как у Natalie Ellis: закреплённый пост со всеми бесплатными материалами висит годами и собирает комментарии. Сделать такой на GFC.', f:['post'], a:'gfc', src:'35:13'},
+ {sec:'ideas', g:'GFC: страница сообщества', t:'Кросс-посты: Дарья как лицо сообщества', d:'Чтобы видели, что за GFC стоит человек: иногда видео или посты с личной страницы — на GFC, и наоборот. Запуск постинга GFC — 22.12.', f:['th','post'], a:'both', src:'57:08 · 3:03'},
+
+ {sec:'ideas', g:'Правила, о которых договорились', t:'«+» под рилсами — не в каждом, а в каждом втором-третьем', d:'Лист ожидания на челлендж собираем через ManyChat. Ролики про сам челлендж ведут сразу на страницу оплаты — каждый лишний шаг снижает конверсию.', f:[], a:'me', src:'1:18 · 2:08'},
+ {sec:'ideas', g:'Правила, о которых договорились', t:'Смыслы простые и понятные для всех', d:'ЦА — не «испечённые предпринимательницы», а женщины, которые хотят что-то изменить, ищут дисциплину и окружение. Не «как закрыть миллиардную сделку».', f:[], a:'both', src:'42:39–43:27'},
+ {sec:'ideas', g:'Правила, о которых договорились', t:'Аватар ЦА — девушка с именем', d:'Придумать ей имя и портрет, весь контент писать для неё (задача t1, Дарья). Боли: итоги года, цели не достигнуты, нет окружения, срыв в январе.', f:[], a:'both', src:'27:12'},
+];
+
+function topicCard(t){
+  return `<article class="topic ${t.done?'done':''}"><div class="tt">${esc(t.t)}</div><div class="td">${esc(t.d)}</div>
+    <div class="tm">${(t.f||[]).map(f=>`<span class="tag">${TOPIC_FORMATS[f]}</span>`).join('')}<span class="tag acc ${t.a}">${TOPIC_ACC[t.a]}</span>${t.done?'<span class="tag ok">✓ сделано</span>':''}<span class="src" title="минута созвона 13.12 или источник">${esc(t.src||'')}</span></div></article>`;
+}
+function renderTopics(){
+  const hit = t => !query || query.split(/\s+/).every(w => [t.t,t.d,t.g,(t.f||[]).map(f=>TOPIC_FORMATS[f]).join(' '),TOPIC_ACC[t.a],t.src].join(' ').toLowerCase().includes(w));
+  const section = (id, title, sub) => {
+    const list = TOPICS.filter(t => t.sec===id && hit(t)); if (!list.length) return '';
+    const groups = []; list.forEach(t => { const g = groups.find(x => x.g===t.g); g ? g.items.push(t) : groups.push({g:t.g, items:[t]}); });
+    return `<section class="tsec"><h2>${title}<small>${sub} · ${list.length}</small></h2>${groups.map(g=>`<h3>${esc(g.g)}</h3><div class="tgrid">${g.items.map(topicCard).join('')}</div>`).join('')}</section>`;
+  };
+  const body = section('ny','Новогодние темы','до старта челленджа 11.01') + section('ideas','Идеи для контента','форматы · темы · GFC · правила');
+  $('#topicsView').innerHTML =
+    `<div class="tintro">Темы и идеи из созвона Дарьи и Дианы 13.12.2026 (3 ч 27 мин), подборки залетевших твитов 17.12 и распаковки бренда. Цифра в углу карточки — минута созвона или источник.
+     Центр всех тем — <b>окружение</b>; новогодние ролики подводят к челленджу (старт 11.01), «+» под рилсом — в каждом втором-третьем.
+     Чтобы взять тему в работу — пришлите референс боту @reelgfcbot или нажмите «+ Идея» на вкладке «Идеи рилсов».</div>` +
+    (body || '<div class="empty">Ничего не найдено</div>') +
+    `<div class="tfoot">Источники: расшифровка созвона 13.12 («Документы/транскрибы разговоров»), трекер «План запуска GFC.html» (задачи t18–t35 по контенту), подборка «Документы/твиты для реакций/2026-12-17», распаковка бренда (только публичные пункты).
+     Список статичный: чтобы добавить или поменять тему, скажите Claude «добавь тему на вкладку Темы».</div>`;
+}
+// Вкладка «Темы»: прячем доску/задачи, показываем список; поиск сверху фильтрует темы
+function applyTopicsView(){
+  const on = VIEW === 'topics';
+  ['#bar','#usage','#main'].forEach(sel => $(sel).hidden = on);
+  $('#topicsView').hidden = !on; $('#addBtn').hidden = on; $('#reload').hidden = on;
+  $('#q').placeholder = on ? 'Поиск по темам…' : 'Поиск…';
+  if (on) renderTopics();
+}
+
 /* ===== События ===== */
 $('#q').oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
 $('#reload').onclick = load;
 $('#dClose').onclick = closeAll; $('#scrim').onclick = closeAll;
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeAll(); });
-$('#addBtn').onclick = () => { $('#modal').classList.add('on'); $('#scrim').classList.add('on'); $('#mUrl').focus();
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
+$('#addBtn').onclick = () => { if (VIEW === 'tasks') { if (tasks) openTask(null); return; } $('#modal').classList.add('on'); $('#scrim').classList.add('on'); $('#mUrl').focus();
   try { $('#mWho').value = localStorage.getItem('gfc-who') || ''; } catch(e){} };
 $('#mCancel').onclick = closeAll;
 $('#mSave').onclick = async () => {
@@ -507,6 +750,7 @@ $('#mSave').onclick = async () => {
   catch(e){ toast('Ошибка: '+e.message); }
 };
 
+applyTopicsView();   // вкладка «Темы» видна и до ответа сервера
 load();
 setInterval(() => { if (!document.hidden && !$('#drawer').classList.contains('on') && !$('#modal').classList.contains('on')) load(); }, 90000);
 </script>
