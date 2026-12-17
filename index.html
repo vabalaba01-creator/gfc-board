@@ -261,8 +261,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 
 <div class="modal" id="modal" role="dialog">
   <h3>Новая идея</h3>
-  <div class="muted">Ссылка на рилс-референс. Расшифровка, скрин и черновик сценария появятся сами. Можно и просто переслать ролик боту @reelgfcbot.</div>
-  <label>Ссылка на ролик</label><input id="mUrl" placeholder="https://www.instagram.com/reel/…">
+  <div class="seg" id="mKind" style="margin-bottom:10px"><button class="on" data-k="ref">По референсу</button><button data-k="yap">🗣 Яппинг</button></div>
+  <div class="muted" id="mHintRef">Ссылка на рилс-референс. Расшифровка, скрин и черновик сценария появятся сами. Можно и просто переслать ролик боту @reelgfcbot.</div>
+  <div class="muted" id="mHintYap" hidden>Тема без референса: о чём Дарья говорит своими словами. Одна тема на строку. Карточка появится в «Сценарий → Яппинг».</div>
+  <label id="mUrlLabel">Ссылка на ролик</label><input id="mUrl" placeholder="https://www.instagram.com/reel/…">
+  <div id="mYapBox" hidden><label>Темы для яппинга</label><textarea id="mYap" rows="5" placeholder="Хук или вопрос → о чём рассказать → к чему подвести…"></textarea></div>
   <label>Почему он нам нравится (необязательно)</label><textarea id="mNote" rows="3"></textarea>
   <label>Кто предлагает</label><input id="mWho" placeholder="Имя">
   <div class="row"><button class="btn" id="mCancel">Отмена</button><button class="btn primary" id="mSave">Добавить</button></div>
@@ -296,7 +299,7 @@ const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
 
 let items = [], query = '', stageFilter = '', typeFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
 // Типы идей: разговорный ролик, B-roll (текст поверх кадров), пост (фото / карусель)
-const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разговорный'}, {id:'broll', name:'B-roll', one:'🎞 B-roll'}, {id:'post', name:'Посты', one:'🖼 пост'}];
+const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разговорный'}, {id:'yap', name:'Яппинг', one:'🗣 яппинг'}, {id:'broll', name:'B-roll', one:'🎞 B-roll'}, {id:'post', name:'Посты', one:'🖼 пост'}];
 const typeOf = it => it.ideaType || (it.kind === 'idea' ? 'talking' : (/^\s*post\s*$/i.test(String(it.reelLabel)) ? 'post' : 'talking'));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -381,9 +384,9 @@ function renderBar(){
     `<button class="filt ${stageFilter===''?'on':''}" data-s="">Все<b>${items.length}</b></button>` +
     STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}"><span class="sw" style="background:${s.bar}"></span>${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
     (nd ? `<button class="filt ${stageFilter==='defect'?'on':''}" data-s="defect" title="брак — переснять, не выкладывать"><span class="sw" style="background:#C0504D"></span>Брак<b>${nd}</b></button>` : '') +
-    (stageFilter==='idea' ? `<span class="types">${[{id:'',name:'Все типы'}].concat(TYPES).map(t=>`<button class="filt tf ${typeFilter===t.id?'on':''}" data-t="${t.id}">${t.name}<b>${(t.id?items.filter(i=>typeOf(i)===t.id):items).filter(i=>i.stage==='idea'&&!i.defect).length}</b></button>`).join('')}</span>` : '') +
+    (stageFilter!=='defect' ? `<span class="types">${[{id:'',name:'Все типы'}].concat(TYPES).map(t=>`<button class="filt tf ${typeFilter===t.id?'on':''}" data-t="${t.id}">${t.name}<b>${(t.id?items.filter(i=>typeOf(i)===t.id):items).filter(i=>(!stageFilter||i.stage===stageFilter)&&!i.defect).length}</b></button>`).join('')}</span>` : '') +
     `<span class="status"><span><span class="dot"></span>Синхронизировано с таблицей</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
-  $('#bar').querySelectorAll('.filt:not(.tf)').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; if (stageFilter !== 'idea') typeFilter = ''; render(); });
+  $('#bar').querySelectorAll('.filt:not(.tf)').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; if (stageFilter === 'defect') typeFilter = ''; render(); });
   $('#bar').querySelectorAll('.filt.tf').forEach(b => b.onclick = () => { typeFilter = b.dataset.t; render(); });
 }
 
@@ -548,6 +551,7 @@ function renderPipe(){
     const tr = typeOf(it)==='broll' && (shots.length || it.transcript) ? `${shots.length?`<div class="slides-mini">${shots.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div>`:''}<div class="clamp">${esc(it.transcript||'')}</div>`
       : typeOf(it)==='post' && it.frames && it.frames.length ? `<div class="slides-mini">${it.frames.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div><div class="clamp">${esc(it.frames.map(f=>f.text).filter(Boolean).join(' · '))}</div>`
       : it.transcript ? `<div class="clamp">${esc(it.transcript)}</div>`
+      : typeOf(it)==='yap' && !it.url ? none('без референса — темы в сценарии')
       : it.processing==='нужен файл' ? `<span style="color:var(--warn)">нужно видео файлом</span>`
       : it.processing && it.processing!=='готово' ? none(esc(it.processing)) : none();
     // 3. Сценарий
@@ -610,7 +614,7 @@ function openCard(key){
     : `<div class="muted">${it.processing==='нужен файл'?'Не скачалось по ссылке — перешлите видео боту @reelgfcbot.':it.processing?esc(it.processing):'—'}</div>`);
   const sp = splitScript(it.script);
   html += sec(3, 'Сценарий для Дарьи', `<textarea id="edScript" placeholder="Перепишите референс под Дарью…">${esc(sp.script)}</textarea>
-    <details class="yap" ${sp.yap?'open':''}><summary>🎙 Сценарий для яппинга <span class="muted">— темы, на которые Дарья говорит своими словами</span></summary>
+    <details class="yap" ${sp.yap||ty==='yap'?'open':''}><summary>🗣 Сценарий для яппинга <span class="muted">— темы, на которые Дарья говорит своими словами</span></summary>
     <textarea id="edYap" placeholder="Одна тема на строку: хук или вопрос, о чём рассказать, к чему подвести…">${esc(sp.yap)}</textarea></details>`);
   html += sec('', 'Подпись к посту', `<textarea id="edCaption" style="min-height:90px">${esc(it.caption||'')}</textarea>`);
   if (it.remarks) html += sec('', 'Заметки к съёмке', txt(it.remarks));
@@ -803,11 +807,22 @@ document.querySelectorAll('#views button').forEach(b => b.onclick = () => setVie
 $('#addBtn').onclick = () => { if (VIEW === 'tasks') { if (tasks) openTask(null); return; } $('#modal').classList.add('on'); $('#scrim').classList.add('on'); $('#mUrl').focus();
   try { $('#mWho').value = localStorage.getItem('gfc-who') || ''; } catch(e){} };
 $('#mCancel').onclick = closeAll;
+let mKind = 'ref';
+$('#mKind').querySelectorAll('button').forEach(b => b.onclick = () => {
+  mKind = b.dataset.k; $('#mKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('#mHintRef').hidden = mKind !== 'ref'; $('#mHintYap').hidden = mKind !== 'yap'; $('#mYapBox').hidden = mKind !== 'yap';
+  $('#mUrlLabel').textContent = mKind === 'yap' ? 'Ссылка на ролик (необязательно)' : 'Ссылка на ролик';
+});
 $('#mSave').onclick = async () => {
-  const url = $('#mUrl').value.trim(); if (!/^https?:\/\//.test(url)) { toast('Вставьте ссылку на ролик'); return; }
+  const url = $('#mUrl').value.trim(), yap = $('#mYap').value.trim();
+  if (mKind === 'ref' && !/^https?:\/\//.test(url)) { toast('Вставьте ссылку на ролик'); return; }
+  if (mKind === 'yap' && !yap) { toast('Напишите хотя бы одну тему'); return; }
   const who = $('#mWho').value.trim(); try { localStorage.setItem('gfc-who', who); } catch(e){}
-  try { await api({action:'addIdea', url, note:$('#mNote').value.trim(), who}); closeAll(); $('#mUrl').value=''; $('#mNote').value='';
-        toast('Идея добавлена — расшифровка появится через пару минут'); load(); }
+  try {
+    const j = await api({action:'addIdea', url, note: $('#mNote').value.trim(), who});
+    if (mKind === 'yap') await api({action:'updateCard', card: 'idea' + j.id, fields: {ideaType: 'yap', script: joinScript('', yap)}});
+    closeAll(); $('#mUrl').value=''; $('#mNote').value=''; $('#mYap').value='';
+    toast(mKind === 'yap' ? 'Тема для яппинга добавлена' : 'Идея добавлена — расшифровка появится через пару минут'); load(); }
   catch(e){ toast('Ошибка: '+e.message); }
 };
 
