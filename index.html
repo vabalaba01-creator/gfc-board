@@ -316,6 +316,8 @@ const rowColor = it => it.defect ? DEFECT_COLOR : STAGES[SI[it.stage]].color;
 const SERVER_STAGE = {edited: 'ready'};
 const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
 
+let POSTS = {};   // готовые посты: превью слайдов, posts/index.json (ключ карточки → картинки)
+async function loadPosts(){ try { const r = await fetch('posts/index.json?v='+Date.now()); if (r.ok) POSTS = await r.json(); } catch(e){} }
 let items = [], query = '', stageFilter = '', typeFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
 // Типы идей: разговорный ролик, B-roll (текст поверх кадров), пост (фото / карусель)
 const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разговорный'}, {id:'yap', name:'Яппинг', one:'🗣 яппинг'}, {id:'tweet', name:'Твиты', one:'🐦 зачитать твит'}, {id:'broll', name:'B-roll', one:'🎞 B-roll'}, {id:'post', name:'Посты', one:'🖼 пост'}];
@@ -346,7 +348,7 @@ async function load(){
   if (!PASS) { askPass(false); return; }
   try {
     const j = await api({action:'list'});
-    items = prep(j.items); SHEET_URL = j.sheetUrl || ''; USAGE = j.usage || {};
+    items = prep(j.items); SHEET_URL = j.sheetUrl || ''; USAGE = j.usage || {}; await loadPosts();
     if (VIEW === 'tasks') await loadTasks();
     render();
   } catch(e){
@@ -388,7 +390,7 @@ function prep(list){
 function askPass(wrong){ $('#gate').classList.add('on'); $('#gErr').textContent = wrong ? 'Неверный пароль' : ''; $('#gPass').value=''; setTimeout(()=>$('#gPass').focus(),50); }
 async function tryPass(){
   PASS = $('#gPass').value.trim();
-  try { const j = await api({action:'list'}); items = prep(j.items); SHEET_URL = j.sheetUrl||''; USAGE = j.usage || {};
+  try { const j = await api({action:'list'}); items = prep(j.items); SHEET_URL = j.sheetUrl||''; USAGE = j.usage || {}; await loadPosts();
         try { localStorage.setItem('gfc-pass', PASS); } catch(e){}
         $('#gate').classList.remove('on'); if (VIEW === 'tasks') await loadTasks(); render(); }
   catch(e){ askPass(true); }
@@ -598,8 +600,9 @@ function renderPipe(){
     const src = it.source ? `<a class="cell-link" href="${esc(it.source)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎞 исходник</a>`
       : k(it) >= SI.shot ? none('+ добавить ссылку') : none();
     // 5. Готовый ролик
-    const reel = it.reelDrive ? `<a class="cell-link" href="${esc(it.reelDrive)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📁 ${esc(it.reelLabel.replace(/\s*\(.*$/,'') || 'ролик')}</a>`
-      : it.reelLabel ? esc(it.reelLabel) : none();
+    const fin = POSTS[it.key] || [];
+    const reel = (fin.length ? `<div class="slides-mini">${fin.slice(0,4).map(s=>`<img loading="lazy" src="${esc(s)}" alt="">`).join('')}</div>` : '') + (it.reelDrive ? `<a class="cell-link" href="${esc(it.reelDrive)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📁 ${esc(it.reelLabel.replace(/\s*\(.*$/,'') || 'ролик')}</a>`
+      : it.reelLabel ? esc(it.reelLabel) : (fin.length ? '' : none()));
     // 6. Выложено + метрики
     const posted = it.stage==='posted'
       ? `${it.postedUrl?`<a href="${esc(it.postedUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">рилс ↗</a>`:'✅ выложено'}${it.postedDate?` · ${esc(it.postedDate)}`:''}
@@ -661,7 +664,7 @@ function openCard(key){
   if (it.remarks) html += sec('', 'Заметки к съёмке', txt(it.remarks));
   html += sec(4, 'Исходник', `<input id="edSource" placeholder="Ссылка на исходник на Диске" value="${esc(it.source||'')}">${it.source?`<div style="margin-top:6px"><a href="${esc(it.source)}" target="_blank" rel="noopener">Открыть исходник ↗</a></div>`:''}`);
   html += `<div class="save"><button class="btn primary" id="saveCard">Сохранить</button></div>`;
-  html += sec(5, 'Готовый ролик', it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : '<div class="muted">Пока нет</div>');
+  html += sec(5, 'Готовый ролик', ((POSTS[it.key]||[]).length ? `<div class="slides" style="margin-bottom:10px">${POSTS[it.key].map((s,i)=>`<figure><a href="${esc(s)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(s)}" alt=""></a><figcaption class="muted">${i+1}</figcaption></figure>`).join('')}</div>` : '') + (it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : ((POSTS[it.key]||[]).length ? '' : '<div class="muted">Пока нет</div>')));
   const m = [['views','просмотры'],['likes','лайки'],['comments','комменты'],['shares','репосты']]
     .map(([k,l])=>`<div class="metric"><b>${it[k]!=null?fmt(it[k]):'—'}</b><span>${l}</span></div>`).join('');
   html += sec(6, 'Выложено', (it.postedUrl?`<div class="links" style="margin-bottom:10px"><a href="${esc(it.postedUrl)}" target="_blank" rel="noopener">Открыть рилс ↗</a></div>`:'') +
