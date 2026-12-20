@@ -51,6 +51,14 @@ h1 small{font:300 12px Sora;letter-spacing:.14em;text-transform:uppercase;color:
 .types{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
 .tbadge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(42,36,32,.15);color:#4a3f36;white-space:nowrap}
 .scenes div{font-size:12px;line-height:1.4;margin-bottom:3px}.scenes .tc{display:inline-block;min-width:34px;color:#8a7f75;font-variant-numeric:tabular-nums;margin-right:4px}
+.igpost{background:#fff;color:#000;max-width:470px;border:1px solid #dbdbdb;border-radius:12px;overflow:hidden;margin-bottom:12px;font:400 14px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.igpost .ig-h{display:flex;align-items:center;gap:10px;padding:10px 12px}.igpost .ig-av{width:32px;height:32px;border-radius:50%;margin:0;max-width:none}.igpost .ig-h b{font-weight:600;font-size:14px}.igpost .ig-more{margin-left:auto;letter-spacing:1px;font-size:12px}
+.igpost .car{max-width:none;margin:0}.igpost .car .track{border-radius:0;background:#efefef}
+.igpost .car .dots{position:absolute;left:0;right:0;bottom:-27px;margin:0;gap:4px;pointer-events:auto}.igpost .car .dots i{width:6px;height:6px;background:#c7c7c7}.igpost .car .dots i.on{background:#0095f6;transform:none}
+.igpost .car .cnt{top:12px;right:12px;background:rgba(18,18,18,.7);font-size:12px;padding:3px 9px}
+.igpost .ig-act{display:flex;align-items:center;gap:14px;padding:8px 12px 6px;height:44px}.igpost .ig-act svg{width:24px;height:24px;fill:none;stroke:#000;stroke-width:1.9}.igpost .ig-act .sp{flex:1}
+.igpost .ig-cap{padding:2px 12px 0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.igpost .ig-cap.open{display:block}.igpost .ig-cap b{font-weight:600}
+.igpost .ig-moreb{border:0;background:none;color:#737373;padding:2px 12px 12px;font:inherit;cursor:pointer}
 @media (min-width:701px){.mob-only{display:none!important}}
 .car{position:relative;max-width:420px;margin-bottom:10px;user-select:none}
 .car .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:10px;background:#00000008;overscroll-behavior-x:contain}
@@ -298,6 +306,7 @@ details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}
   .modal{top:12px;transform:translate(-50%,-8px);max-height:calc(100dvh - 24px)}.modal.on{transform:translate(-50%,0)}
   .gate-box{width:100%;max-width:340px}
   .d-body .btn{white-space:normal;text-align:center}
+  .igpost{margin:0 -16px 12px;border-left:0;border-right:0;border-radius:0;max-width:none}
   .d-head{padding:14px 16px 10px}.d-head h3{font-size:19px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .d-body{padding:8px 16px 40px}
   .bar.thbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 12px!important}.thbar::-webkit-scrollbar{display:none}
@@ -414,7 +423,11 @@ const SERVER_STAGE = {edited: 'ready'};
 const SI = Object.fromEntries(STAGES.map((s,i)=>[s.id,i]));
 
 let POSTS = {};   // готовые посты: превью слайдов, posts/index.json (ключ карточки → картинки)
-async function loadPosts(){ try { const r = await fetch('posts/index.json?v='+Date.now()); if (r.ok) POSTS = await r.json(); } catch(e){} }
+let POSTMETA = {};   // posts/meta.json: подпись и аккаунт для вида «как в Instagram»
+async function loadPosts(){ try { const r = await fetch('posts/index.json?v='+Date.now()); if (r.ok) POSTS = await r.json(); } catch(e){}
+  try { const r = await fetch('posts/meta.json?v='+Date.now()); if (r.ok) POSTMETA = await r.json(); } catch(e){}
+  // _v в meta.json: после замены картинок поднять номер, чтобы телефоны не показывали старые из кэша
+  if (POSTMETA._v) for (const k in POSTS) POSTS[k] = POSTS[k].map(u => u + '?v=' + POSTMETA._v); }
 let items = [], query = '', stageFilter = '', typeFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
 // Типы идей: разговорный ролик, B-roll (текст поверх кадров), пост (фото / карусель)
 const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разговорный'}, {id:'yap', name:'Яппинг', one:'🗣 яппинг'}, {id:'tweet', name:'Твиты', one:'🐦 зачитать твит'}, {id:'broll', name:'B-roll', one:'🎞 B-roll'}, {id:'post', name:'Посты', one:'🖼 пост'}];
@@ -765,7 +778,7 @@ function openCard(key){
   if (it.remarks) html += sec('', 'Заметки к съёмке', txt(it.remarks));
   html += sec(4, 'Исходник', `<input id="edSource" placeholder="Ссылка на исходник на Диске" value="${esc(it.source||'')}">${it.source?`<div style="margin-top:6px"><a href="${esc(it.source)}" target="_blank" rel="noopener">Открыть исходник ↗</a></div>`:''}`);
   html += `<div class="save"><button class="btn primary" id="saveCard">Сохранить</button></div>`;
-  html += sec(5, 'Готовый ролик', ((POSTS[it.key]||[]).length ? carHTML(POSTS[it.key]) : '') + (it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : ((POSTS[it.key]||[]).length ? '' : '<div class="muted">Пока нет</div>')));
+  html += sec(5, 'Готовый ролик', ((POSTS[it.key]||[]).length ? igPost(it.key) : '') + (it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : ((POSTS[it.key]||[]).length ? '' : '<div class="muted">Пока нет</div>')));
   const m = [['views','просмотры'],['likes','лайки'],['comments','комменты'],['shares','репосты']]
     .map(([k,l])=>`<div class="metric"><b>${it[k]!=null?fmt(it[k]):'—'}</b><span>${l}</span></div>`).join('');
   html += sec(6, 'Выложено', (it.postedUrl?`<div class="links" style="margin-bottom:10px"><a href="${esc(it.postedUrl)}" target="_blank" rel="noopener">Открыть рилс ↗</a></div>`:'') +
@@ -1157,6 +1170,21 @@ function renderYap(){
 }
 
 
+
+/* ===== Готовый пост «как в Instagram»: шапка аккаунта, листалка, иконки, подпись ===== */
+const IG_ICON = {
+  like:'<svg viewBox="0 0 24 24"><path d="M16.8 3.5c-2 0-3.6 1.1-4.8 2.8C10.8 4.6 9.2 3.5 7.2 3.5 4.3 3.5 2 5.9 2 8.9c0 5.6 8.3 10.9 10 11.6 1.7-.7 10-6 10-11.6 0-3-2.3-5.4-5.2-5.4z"/></svg>',
+  cmt:'<svg viewBox="0 0 24 24"><path d="M20.7 16.5A9.5 9.5 0 1 0 17.3 20l4.2 1.5z" stroke-linejoin="round"/></svg>',
+  share:'<svg viewBox="0 0 24 24"><path d="M22 3 9.2 10.1M22 3l-7.3 18-5.5-10.9L2 6.4z" stroke-linejoin="round"/></svg>',
+  save:'<svg viewBox="0 0 24 24"><path d="M19.5 21 12 14.6 4.5 21V3h15z" stroke-linejoin="round"/></svg>'
+};
+function igPost(key){
+  const m = POSTMETA[key] || {}, user = m.user || 'globalfemaleclub', cap = (m.caption || '').trim();
+  return `<div class="igpost"><div class="ig-h"><img class="ig-av" src="posts/avatar.png" alt=""><b>${esc(user)}</b><span class="ig-more">•••</span></div>${carHTML(POSTS[key])}
+    <div class="ig-act">${IG_ICON.like}${IG_ICON.cmt}${IG_ICON.share}<span class="sp"></span>${IG_ICON.save}</div>
+    ${cap ? `<div class="ig-cap"><b>${esc(user)}</b> ${esc(cap)}</div><button class="ig-moreb">ещё</button>` : ''}</div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('.ig-moreb'); if (!b) return; const c = b.previousElementSibling; c.classList.toggle('open'); b.textContent = c.classList.contains('open') ? 'свернуть' : 'ещё'; });
 /* ===== Листалка слайдов (готовые посты, слайды референса) ===== */
 function carHTML(urls){
   if (!urls || !urls.length) return '';
