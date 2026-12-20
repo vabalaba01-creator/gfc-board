@@ -51,6 +51,7 @@ h1 small{font:300 12px Sora;letter-spacing:.14em;text-transform:uppercase;color:
 .types{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
 .tbadge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(42,36,32,.15);color:#4a3f36;white-space:nowrap}
 .scenes div{font-size:12px;line-height:1.4;margin-bottom:3px}.scenes .tc{display:inline-block;min-width:34px;color:#8a7f75;font-variant-numeric:tabular-nums;margin-right:4px}
+@media (min-width:701px){.mob-only{display:none!important}}
 .car{position:relative;max-width:420px;margin-bottom:10px;user-select:none}
 .car .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:10px;background:#00000008;overscroll-behavior-x:contain}
 .car .track::-webkit-scrollbar{display:none}
@@ -274,6 +275,29 @@ details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}
 <style id="mobile">
 /* ===== Мобильная версия (20.12): таблица идей → карточки, вкладки и фильтры листаются пальцем ===== */
 @media (max-width:700px){
+  /* на телефоне прокручивается вся страница, как обычный сайт (раньше body был зажат по высоте экрана — список не листался) */
+  html,body{height:auto;min-height:100%}
+  body{display:block;overflow-x:hidden;overflow-y:visible;-webkit-tap-highlight-color:transparent}
+  main{display:block;min-height:0}
+  .pipe,.topics{overflow:visible;flex:none;min-height:0}
+  .board{flex:none;align-items:flex-start;padding:4px 14px 24px;gap:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .board .col,.board.tasks .col{flex:0 0 86%;min-width:0;max-width:none}
+  .cards{overflow:visible;flex:none}
+  .tcols{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 14px 10px}.tcols::-webkit-scrollbar{display:none}
+  .tcols .filt{white-space:nowrap;flex:0 0 auto}
+  .board.tasks{display:block;overflow:visible;padding:0 14px 24px}
+  .board.tasks .col{display:none}
+  .board.tasks .col.show{display:flex;width:100%;min-width:0}
+  .desk-only{display:none}
+  .d-head{padding:14px 16px 10px}.d-head h3{font-size:19px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .d-body{padding:8px 16px 40px}
+  .bar.thbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 12px!important}.thbar::-webkit-scrollbar{display:none}
+  .thbar .filt{flex:0 0 auto;margin-left:0!important}
+  .d-body,.modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .topics{padding:0 14px 32px}
+  button,a,.filt,.card,.pipe tr{touch-action:manipulation}
+  input,textarea,select,.search{font-size:16px}
+  .search{width:auto;flex:1 1 140px;min-width:0}
   header{gap:10px;padding:12px 14px 6px}
   header h1{font-size:22px;line-height:1.15}
   header h1 small{display:block;margin:3px 0 0;font-size:10px}
@@ -305,7 +329,13 @@ details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}
   .pipe tr[data-key] td:nth-child(6)::before{content:'5 · Готовый ролик'}
   .pipe tr[data-key] td:nth-child(7)::before{content:'6 · Выложено'}
   .pipe tr.grp td{position:static;background:none;padding:18px 4px 8px;border:0}
-  .pipe td.refcell img{max-width:130px}
+  .pipe td.refcell{display:flow-root}
+  .pipe td.refcell img.thumb{float:left;width:78px;max-width:78px;height:auto;aspect-ratio:4/5;object-fit:cover;margin:0 12px 0 0;border-radius:8px}
+  .pipe td.refcell .cell-link{white-space:normal;word-break:break-all;display:block}
+  /* компактно: расшифровка референса только в карточке идеи; длинные тексты — 3 строки */
+  .pipe tr[data-key] td:nth-child(3){display:none}
+  .pipe .clamp{-webkit-line-clamp:3}
+  .pipe .slides-mini{max-width:240px}
   .slides-mini{max-width:340px}
   .drawer{width:100%}
   .modal{width:calc(100% - 24px);max-height:calc(100% - 24px);overflow:auto}
@@ -498,6 +528,7 @@ function renderUsage(){
 }
 function render(){
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
+  { const on = $('#views button.on'), sv = $('#views'); if (on && sv.scrollWidth > sv.clientWidth) sv.scrollLeft = on.offsetLeft - (sv.clientWidth - on.offsetWidth) / 2; }   // телефон: активная вкладка видна
   applyTopicsView(); if (VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap') return;
   $('#addBtn').textContent = VIEW === 'tasks' ? '+ Задача' : '+ Идея';
   if (VIEW === 'tasks') { $('#usage').innerHTML = ''; renderTasksBar(); renderTasks(); return; }
@@ -540,20 +571,22 @@ function renderTasksBar(){
   $('#bar').innerHTML = `<button class="filt ${whoFilter===''?'on':''}" data-w="">Все<b>${list.length}</b></button>` +
     PEOPLE.slice(0,3).map(p => `<button class="filt ${whoFilter===p.n?'on':''}" data-w="${p.n}"><span class="sw" style="background:${p.c}"></span>${p.n}<b>${n(p.n)}</b></button>`).join('') +
     (late ? `<span class="muted" style="color:var(--warn);margin-left:8px">просрочено: ${late}</span>` : '') +
-    `<span class="status"><span>Перетащите карточку в другую колонку, чтобы сменить статус</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
+    `<span class="status"><span class="desk-only">Перетащите карточку в другую колонку, чтобы сменить статус</span><span class="mob-only">Статус меняется внутри задачи: нажмите на неё</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
   $('#bar').querySelectorAll('.filt').forEach(b => b.onclick = () => { whoFilter = b.dataset.w; render(); });
 }
+let TCOL = 'todo';   // телефон: какая колонка задач открыта
+const FINE = matchMedia('(pointer:fine)').matches;   // мышь: перетаскивание; на пальце его нет, оно мешает прокрутке
 function renderTasks(){
   if (tasks === null) { $('#main').innerHTML = '<div class="loading">Загрузка задач…</div>'; return; }
   const sorted = tasks.filter(tmatch).slice().sort((a,b) => String(a.due||'9').localeCompare(String(b.due||'9')) || (+a.order||0) - (+b.order||0));
-  const card = t => `<div class="card tcard ${t.status}" draggable="true" data-id="${esc(t.id)}">
+  const card = t => `<div class="card tcard ${t.status}"${FINE?' draggable="true"':''} data-id="${esc(t.id)}">
       <div class="t">${esc(t.title)}</div>
       <div class="meta">${whoList(t).map(w=>`<span class="who"><i style="background:${pColor(w)}"></i>${esc(w)}</span>`).join('')}
         ${t.due?`<span class="due ${isLate(t)?'late':''}">${isLate(t)?'просрочено · ':''}${esc(dueTxt(t.due))}</span>`:''}
         ${t.block?`<span class="blk">${esc(t.block)}</span>`:''}</div></div>`;
-  $('#main').innerHTML = `<div class="board tasks">${TSTATUS.map(s => {
+  $('#main').innerHTML = `<div class="tcols mob-only">${TSTATUS.map(s => `<button class="filt ${TCOL===s.id?'on':''}" data-col="${s.id}"><span class="sw" style="background:${s.c}"></span>${s.name}<b>${sorted.filter(t => (t.status || 'todo') === s.id).length}</b></button>`).join('')}</div><div class="board tasks">${TSTATUS.map(s => {
     const list = sorted.filter(t => (t.status || 'todo') === s.id);
-    return `<section class="col" data-st="${s.id}"><div class="col-h"><span class="sw" style="background:${s.c}"></span><h2>${s.name}</h2><span class="n">${list.length}</span></div>
+    return `<section class="col ${TCOL===s.id?'show':''}" data-st="${s.id}"><div class="col-h"><span class="sw" style="background:${s.c}"></span><h2>${s.name}</h2><span class="n">${list.length}</span></div>
       <div class="cards">${list.map(card).join('') || '<div class="emptycol">Пусто</div>'}${s.id==='todo'?'<button class="addcard" id="addTask">+ Задача</button>':''}</div></section>`;
   }).join('')}</div>`;
   $('#main').querySelectorAll('.tcard').forEach(c => {
@@ -567,6 +600,7 @@ function renderTasks(){
     col.ondrop = e => { e.preventDefault(); col.classList.remove('over'); const t = tasks.find(x => x.id === e.dataTransfer.getData('text/plain')); if (t) setTaskStatus(t, col.dataset.st); };
   });
   if ($('#addTask')) $('#addTask').onclick = () => openTask(null);
+  $('#main').querySelectorAll('[data-col]').forEach(b => b.onclick = () => { TCOL = b.dataset.col; renderTasks(); });
 }
 async function saveTaskRemote(t){
   const j = await api({action:'saveTask', task: t}); t.id = j.id; return t;
@@ -999,7 +1033,7 @@ function renderTweetsView(){
   const groups = TH_ORDER.filter(th => list.some(t=>t.th===th));
   $('#tweetsView').innerHTML =
     `
-     <div class="bar" style="padding:0 0 12px">${chips}<button class="filt ${likedOnly?'on':''}" data-liked="1" style="margin-left:12px">♥ Любимые<b>${nLiked}</b></button>${nHidden?`<button class="filt ${showHidden?'on':''}" data-hidden="1" style="margin-left:auto">${showHidden?'← к списку':'Скрытые'}<b>${nHidden}</b></button>`:''}</div>
+     <div class="bar thbar" style="padding:0 0 12px">${chips}<button class="filt ${likedOnly?'on':''}" data-liked="1" style="margin-left:12px">♥ Любимые<b>${nLiked}</b></button>${nHidden?`<button class="filt ${showHidden?'on':''}" data-hidden="1" style="margin-left:auto">${showHidden?'← к списку':'Скрытые'}<b>${nHidden}</b></button>`:''}</div>
      ${likedOnly ? themesBlock() : ''}
      ${secL}${sec3}${sec2}
      <section class="tsec"><h2>${showHidden?'Скрытые':likedOnly?'Любимые ветки Threads':'Подборка 1 · Ветки Threads'}<small>${showHidden?'убранные вами · нажмите «вернуть»':'вопрос → обсуждение'} · ${list.length}</small></h2>
