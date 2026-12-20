@@ -51,6 +51,23 @@ h1 small{font:300 12px Sora;letter-spacing:.14em;text-transform:uppercase;color:
 .types{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
 .tbadge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(42,36,32,.15);color:#4a3f36;white-space:nowrap}
 .scenes div{font-size:12px;line-height:1.4;margin-bottom:3px}.scenes .tc{display:inline-block;min-width:34px;color:#8a7f75;font-variant-numeric:tabular-nums;margin-right:4px}
+.car{position:relative;max-width:420px;margin-bottom:10px;user-select:none}
+.car .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:10px;background:#00000008;overscroll-behavior-x:contain}
+.car .track::-webkit-scrollbar{display:none}
+.car .track img{flex:0 0 100%;width:100%;max-width:none;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:center;scroll-snap-stop:always;margin:0;border-radius:0;cursor:zoom-in}
+.car .nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#222;font-size:20px;line-height:1;box-shadow:0 1px 6px rgba(0,0,0,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.car .nav[disabled]{opacity:0;pointer-events:none}
+.car .prev{left:8px}.car .next{right:8px}
+.car .cnt{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 9px;border-radius:999px;pointer-events:none}
+.car .dots{display:flex;justify-content:center;gap:5px;margin-top:8px}.car .dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:.15s}.car .dots i.on{background:var(--ink);transform:scale(1.15)}
+.lb{position:fixed;inset:0;background:rgba(10,8,6,.94);z-index:25;display:none;align-items:center;justify-content:center}
+.lb.on{display:flex}
+.lb .car{max-width:min(92vw,calc((100vh - 70px)*.8));width:100%;margin:0}
+.lb .car .track{background:none}
+.lb .car .track img{cursor:default;object-fit:contain}
+.lb .car .dots i{background:rgba(255,255,255,.3)}.lb .car .dots i.on{background:#fff}
+.lb .x{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer;z-index:2}
+@media (max-width:700px){.car .nav{display:none}.lb .car{max-width:100vw}.lb .car .track{border-radius:0}}
 .slides-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px}.slides-mini img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px}
 .board-t{width:100%;border-collapse:collapse;font-size:12.5px}.board-t th{text-align:left;font-weight:500;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line)}.board-t td{vertical-align:top;padding:6px;border-bottom:1px solid var(--line)}
 .slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.slides figure{margin:0}.slides img{width:100%;max-width:none;aspect-ratio:9/16;object-fit:cover;border-radius:8px;margin:0}.slides figcaption{font-size:12px;line-height:1.4;margin-top:4px;white-space:pre-wrap}
@@ -313,6 +330,7 @@ details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}
 <div class="topics" id="yapView" hidden></div>
 
 <div class="scrim" id="scrim"></div>
+<div class="lb" id="lb"><button class="x" id="lbX" aria-label="Закрыть">×</button><div id="lbBody"></div></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="d-head"><h3 id="dTitle"></h3><button class="x" id="dClose" aria-label="Закрыть">×</button></div>
   <div class="d-body" id="dBody"></div>
@@ -689,7 +707,7 @@ function openCard(key){
   html += `<div class="sec"><h4>Тип идеи</h4><select id="edType">${TYPES.map(t=>`<option value="${t.id}" ${t.id===ty?'selected':''}>${t.one}</option>`).join('')}</select></div>`;
   if (ty==='broll') html += sec(2, 'Текст на экране', it.transcript ? txt(it.transcript) : '<div class="muted">—</div>') +
     ((it.frames||[]).some(f=>f.img) ? sec('', 'Кадры референса', `<div class="slides">${it.frames.filter(f=>f.img).map(f=>`<figure><a href="${esc(f.img)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(f.img)}" alt=""></a>${f.t?`<figcaption class="muted">${esc(f.t)}</figcaption>`:''}</figure>`).join('')}</div>`) : '');
-  else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${esc(f.text||'— без текста')}</figcaption></figure>`).join('')}</div>`);
+  else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', (it.frames.some(f=>f.img) ? carHTML(it.frames.map(f=>f.img).filter(Boolean)) : '') + `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${esc(f.text||'— без текста')}</figcaption></figure>`).join('')}</div>`);
   else if (ty !== 'tweet') html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
     : `<div class="muted">${it.processing==='нужен файл'?'Не скачалось по ссылке — перешлите видео боту @reelgfcbot.':it.processing?esc(it.processing):'—'}</div>`);
   const sp = splitScript(it.script), tp = ty==='tweet' ? parseTweetScript(it.script) : null;
@@ -704,7 +722,7 @@ function openCard(key){
   if (it.remarks) html += sec('', 'Заметки к съёмке', txt(it.remarks));
   html += sec(4, 'Исходник', `<input id="edSource" placeholder="Ссылка на исходник на Диске" value="${esc(it.source||'')}">${it.source?`<div style="margin-top:6px"><a href="${esc(it.source)}" target="_blank" rel="noopener">Открыть исходник ↗</a></div>`:''}`);
   html += `<div class="save"><button class="btn primary" id="saveCard">Сохранить</button></div>`;
-  html += sec(5, 'Готовый ролик', ((POSTS[it.key]||[]).length ? `<div class="slides" style="margin-bottom:10px">${POSTS[it.key].map((s,i)=>`<figure><a href="${esc(s)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(s)}" alt=""></a><figcaption class="muted">${i+1}</figcaption></figure>`).join('')}</div>` : '') + (it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : ((POSTS[it.key]||[]).length ? '' : '<div class="muted">Пока нет</div>')));
+  html += sec(5, 'Готовый ролик', ((POSTS[it.key]||[]).length ? carHTML(POSTS[it.key]) : '') + (it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : ((POSTS[it.key]||[]).length ? '' : '<div class="muted">Пока нет</div>')));
   const m = [['views','просмотры'],['likes','лайки'],['comments','комменты'],['shares','репосты']]
     .map(([k,l])=>`<div class="metric"><b>${it[k]!=null?fmt(it[k]):'—'}</b><span>${l}</span></div>`).join('');
   html += sec(6, 'Выложено', (it.postedUrl?`<div class="links" style="margin-bottom:10px"><a href="${esc(it.postedUrl)}" target="_blank" rel="noopener">Открыть рилс ↗</a></div>`:'') +
@@ -1094,6 +1112,54 @@ function renderYap(){
     catch(e){ toast(b.dataset.copy); }
   });
 }
+
+
+/* ===== Листалка слайдов (готовые посты, слайды референса) ===== */
+function carHTML(urls){
+  if (!urls || !urls.length) return '';
+  const many = urls.length > 1;
+  return `<div class="car" data-urls="${esc(JSON.stringify(urls))}"><div class="track">${urls.map((u,i)=>`<img ${i>1?'loading="lazy" ':''}src="${esc(u)}" alt="Слайд ${i+1}" draggable="false">`).join('')}</div>`
+    + (many ? `<button class="nav prev" disabled aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button><span class="cnt">1 / ${urls.length}</span><div class="dots">${urls.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>` : '') + '</div>';
+}
+const carIdx = car => { const t = car.querySelector('.track'); return Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); };
+// куда листаем сейчас: быстрые нажатия подряд не теряются, пока идёт плавная прокрутка
+const carTo = car => car.dataset.to != null && Date.now() - car.dataset.at < 700 ? +car.dataset.to : carIdx(car);
+function carGo(car, i, smooth=true){
+  const t = car.querySelector('.track'), n = t.children.length; i = Math.max(0, Math.min(n-1, i));
+  car.dataset.to = i; car.dataset.at = Date.now(); t.scrollTo({ left: i * t.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+}
+function carSync(car){
+  const t = car.querySelector('.track'), n = t.children.length, i = carIdx(car);
+  if (car.dataset.to != null && Math.abs(t.scrollLeft - car.dataset.to * t.clientWidth) < 2) delete car.dataset.to;
+  const c = car.querySelector('.cnt'); if (c) c.textContent = `${i+1} / ${n}`;
+  car.querySelectorAll('.dots i').forEach((d,j) => d.classList.toggle('on', j===i));
+  const p = car.querySelector('.prev'), x = car.querySelector('.next');
+  if (p) p.disabled = i===0; if (x) x.disabled = i>=n-1;
+}
+['touchstart','wheel'].forEach(ev => document.addEventListener(ev, e => { const car = e.target.closest && e.target.closest('.car'); if (car) delete car.dataset.to; }, { capture:true, passive:true }));
+document.addEventListener('scroll', e => { const t = e.target; if (t.classList && t.classList.contains('track')) carSync(t.parentElement); }, true);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.car .nav, .car .dots i');
+  if (b) { e.stopPropagation(); const car = b.closest('.car');
+    if (b.tagName==='I') carGo(car, [...b.parentElement.children].indexOf(b)); else carGo(car, carTo(car) + (b.classList.contains('next') ? 1 : -1)); return; }
+  const img = e.target.closest('.car .track img');
+  if (img && !img.closest('.lb')) { const car = img.closest('.car'); openLb(JSON.parse(car.dataset.urls), carIdx(car)); }
+});
+function openLb(urls, i){
+  $('#lbBody').innerHTML = carHTML(urls); $('#lb').classList.add('on');
+  const car = $('#lbBody .car'); requestAnimationFrame(() => { carGo(car, i, false); carSync(car); });
+}
+function closeLb(){ $('#lb').classList.remove('on'); $('#lbBody').innerHTML = ''; }
+$('#lbX').onclick = closeLb;
+$('#lb').addEventListener('click', e => { if (e.target.id==='lb') closeLb(); });
+document.addEventListener('keydown', e => {
+  const lbOn = $('#lb').classList.contains('on');
+  if (e.key==='Escape' && lbOn) { e.stopImmediatePropagation(); closeLb(); return; }
+  if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const car = lbOn ? $('#lbBody .car') : ($('#drawer').classList.contains('on') ? $('#dBody .car') : null);
+  if (car) { e.preventDefault(); carGo(car, carTo(car) + (e.key==='ArrowRight' ? 1 : -1)); }
+}, true);
 
 /* ===== События ===== */
 $('#q').oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
