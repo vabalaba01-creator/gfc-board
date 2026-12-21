@@ -364,7 +364,7 @@ details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}
 <header>
   <h1>Контент-доска <small>Global Female Club</small></h1>
   <div class="tools">
-    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button><button data-v="tweets">Твиты</button><button data-v="yap">Яппинг</button></div>
+    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button><button data-v="tweets">Твиты</button><button data-v="yap">Яппинг</button><button data-v="authors">Авторы</button></div>
     <input class="search" id="q" placeholder="Поиск…" autocomplete="off">
     <button class="btn" id="reload" title="Обновить">↻</button>
     <button class="btn primary" id="addBtn">+ Идея</button>
@@ -376,6 +376,7 @@ details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}
 <div class="topics" id="topicsView" hidden></div>
 <div class="topics" id="tweetsView" hidden></div>
 <div class="topics" id="yapView" hidden></div>
+<div class="topics" id="authorsView" hidden></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="lb" id="lb"><button class="x" id="lbX" aria-label="Закрыть">×</button><div id="lbBody"></div></div>
@@ -551,7 +552,7 @@ function renderUsage(){
 function render(){
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
   { const on = $('#views button.on'), sv = $('#views'); if (on && sv.scrollWidth > sv.clientWidth) sv.scrollLeft = on.offsetLeft - (sv.clientWidth - on.offsetWidth) / 2; }   // телефон: активная вкладка видна
-  applyTopicsView(); if (VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap') return;
+  applyTopicsView(); if (VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors') return;
   $('#addBtn').textContent = VIEW === 'tasks' ? '+ Задача' : '+ Идея';
   if (VIEW === 'tasks') { $('#usage').innerHTML = ''; renderTasksBar(); renderTasks(); return; }
   renderBar(); renderUsage();
@@ -560,7 +561,7 @@ function render(){
 
 /* ===== Задачи команды: канбан. Хранятся в листе «Задачи» той же таблицы ===== */
 let VIEW = 'pipe', tasks = null, whoFilter = '';
-try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : /^#(твиты|tweets)$/i.test(decodeURIComponent(location.hash)) ? 'tweets' : /^#(яппинг|yap)$/i.test(decodeURIComponent(location.hash)) ? 'yap' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
+try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : /^#(твиты|tweets)$/i.test(decodeURIComponent(location.hash)) ? 'tweets' : /^#(яппинг|yap)$/i.test(decodeURIComponent(location.hash)) ? 'yap' : /^#(авторы|authors)$/i.test(decodeURIComponent(location.hash)) ? 'authors' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
 const PEOPLE = [{n:'Дарья', c:'#6F93BE'}, {n:'Диана', c:'#5F8F4E'}, {n:'Аня', c:'#C78A00'}, {n:'Все', c:'#9a6b4f'}];
 const TSTATUS = [{id:'todo', name:'Не начато', c:'#C9BBA8'}, {id:'doing', name:'В работе', c:'#D2A867'}, {id:'done', name:'Готово', c:'#7FA86E'}];
 const BLOCKS = ['Решения и стратегия', 'Воронка и челлендж', 'Контент Дарьи', 'Аккаунт GFC', 'Организация'];
@@ -577,7 +578,7 @@ async function loadTasks(){
 }
 function setView(v){
   VIEW = v; try { localStorage.setItem('gfc-view', v); } catch(e){}
-  history.replaceState(null, '', v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : v === 'yap' ? '#яппинг' : location.pathname + location.search);
+  history.replaceState(null, '', v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : v === 'yap' ? '#яппинг' : v === 'authors' ? '#авторы' : location.pathname + location.search);
   if (v === 'tasks' && tasks === null) { $('#main').innerHTML = '<div class="loading">Загрузка задач…</div>'; loadTasks().then(render); }
   render();
 }
@@ -1096,12 +1097,31 @@ function renderTopics(){
 }
 // Вкладка «Темы»: прячем доску/задачи, показываем список; поиск сверху фильтрует темы
 function applyTopicsView(){
-  const on = VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap';
+  const on = VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors';
   ['#bar','#usage','#main'].forEach(sel => $(sel).hidden = on);
-  $('#topicsView').hidden = VIEW !== 'topics'; $('#tweetsView').hidden = VIEW !== 'tweets'; $('#yapView').hidden = VIEW !== 'yap';
+  $('#topicsView').hidden = VIEW !== 'topics'; $('#tweetsView').hidden = VIEW !== 'tweets'; $('#yapView').hidden = VIEW !== 'yap'; $('#authorsView').hidden = VIEW !== 'authors';
   $('#addBtn').hidden = on; $('#reload').hidden = on;
-  $('#q').placeholder = VIEW === 'topics' ? 'Поиск по темам…' : VIEW === 'tweets' ? 'Поиск по веткам…' : VIEW === 'yap' ? 'Поиск по схеме и хукам…' : 'Поиск…';
-  if (VIEW === 'topics') renderTopics(); if (VIEW === 'tweets') renderTweetsView(); if (VIEW === 'yap') renderYap();
+  $('#q').placeholder = VIEW === 'topics' ? 'Поиск по темам…' : VIEW === 'tweets' ? 'Поиск по веткам…' : VIEW === 'yap' ? 'Поиск по схеме и хукам…' : VIEW === 'authors' ? 'Поиск по авторам…' : 'Поиск…';
+  if (VIEW === 'topics') renderTopics(); if (VIEW === 'tweets') renderTweetsView(); if (VIEW === 'yap') renderYap(); if (VIEW === 'authors') renderAuthors();
+}
+
+/* ===== Вкладка «Авторы»: аккаунты, которые нравятся Дарье (созвон 06.11: «лента как журнал», тонкий крупный шрифт + курсив, ч/б bold-карусели) ===== */
+const AUTHORS = [
+  {g:'Нравятся Дарье · созвон 06.11', n:'Emma Grede', u:'emmagrede', d:'Сооснователь Skims и Good American, подкаст «Aspire». Карьера и бизнес от первого лица, спокойная «дорогая» лента.', take:'тон эксперта без крика, фото в деловом образе'},
+  {g:'Нравятся Дарье · созвон 06.11', n:'Roxie Nafousi', u:'roxienafousi', d:'Автор книг «Manifest», саморазвитие и манифестация. Мягкие цитаты на фото, много живых портретов.', take:'цитаты поверх своего фото, тёплая палитра'},
+  {g:'Нравятся Дарье · созвон 06.11', n:'Natalie Dawson', u:'nataliedawson', d:'Президент Cardone Ventures, бизнес для женщин-предпринимательниц. Уверенная подача, сцена, команда.', take:'позиция лидера, кадры с выступлений'},
+  {g:'Нравятся Дарье · созвон 06.11', n:'Leila Hormozi', u:'leilahormozi', d:'CEO Acquisition.com: лидерство, найм, дисциплина. Короткие жёсткие тезисы, минимум украшений.', take:'один сильный тезис на слайд'},
+  {g:'Нравятся Дарье · созвон 06.11', n:'CoolGirlCEO', u:'coolgirlceo', d:'Лотти: текстовые карусели «lock-in», списки и чек-листы для амбициозных девушек. По ней сделан пост «5 STEPS».', take:'длинные карусели-списки, журнальная вёрстка'},
+  {g:'Нравятся Дарье · созвон 06.11', n:'Steven Bartlett', u:'steven', d:'Подкаст «The Diary of a CEO». Крупные цитаты гостей, чистая типографика, ч/б.', take:'цитата + портрет, ч/б'},
+];
+function renderAuthors(){
+  const list = AUTHORS.filter(a => !query || [a.n, a.u, a.d, a.take].join(' ').toLowerCase().includes(query));
+  const groups = [...new Set(list.map(a => a.g))];
+  $('#authorsView').innerHTML = `<p class="muted" style="max-width:760px;margin:14px 0 4px">Аккаунты, которые нравятся Дарье: на них смотрим, когда ищем визуал и подачу для её постов и рилсов. Новый автор — скажите Claude «добавь в авторов @ник».</p>` +
+    (groups.length ? groups.map(g => `<section class="tsec"><h2>${esc(g)}<small>${list.filter(a=>a.g===g).length} аккаунтов</small></h2><div class="tgrid">${list.filter(a=>a.g===g).map(a => `<div class="topic">
+      <div class="tt">${esc(a.n)}</div><div class="td">${esc(a.d)}</div>${a.take?`<div class="td"><b>Что взять:</b> ${esc(a.take)}</div>`:''}
+      <div class="tm"><a class="src" href="https://www.instagram.com/${esc(a.u)}/" target="_blank" rel="noopener">@${esc(a.u)} ↗</a></div></div>`).join('')}</div></section>`).join('')
+      : '<div class="empty">Ничего не нашлось</div>');
 }
 
 /* ===== Вкладка «Яппинг»: схема ролика для Дарьи. Источники: созвон 13.12 (1:25–1:36, 2:56, 3:10–3:15), PDF «триггерные заголовки» и «формулы продающих текстов», статьи про yap-видео ===== */
