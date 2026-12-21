@@ -492,6 +492,8 @@ function prep(list){
   list.forEach(it => {
     if (it.stage === 'ready') it.stage = 'edited';
     if (it.processing) it.processing = String(it.processing).replace(/\s\d{10,}$/, '');
+    // 21.12: у готового поста заголовок — его название из «Готового ролика» («Пост — Starting over on Monday (8 слайдов)»), а не начало сценария или расшифровки референса
+    { const pm = String(it.reelLabel || '').match(/^Пост\s+—\s+(.+?)(?:\s*\(.*)?$/); if (pm) it.title = pm[1].trim(); }
     // Брак: ролик снят/смонтирован, но выкладывать нельзя — нужна пересъёмка (пишется в «Заметках к съёмке»)
     it.defect = /брак|переснять/i.test(String(it.remarks || ''));
     if (!it.url && it.remarks) { const m = String(it.remarks).match(/https?:\/\/[^\s)»"]*(instagram|tiktok|youtu)[^\s)»"]*/i); if (m) { it.url = m[0]; it.urlFromRemarks = true; } }
