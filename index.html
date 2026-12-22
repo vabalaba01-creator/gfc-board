@@ -280,6 +280,53 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 details.cmts{margin-top:4px;border-top:1px solid var(--line);padding-top:8px}details.cmts summary{cursor:pointer;font-size:12.5px;font-weight:500}
 details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}details.cmts li{margin:4px 0}div.cmts{font-size:12px;margin-top:4px}
 @media (max-width:640px){.topics{padding:0 16px 24px}.tgrid{grid-template-columns:1fr}}
+/* ===== Вкладка «Форматы видео» (копия доски @newgulin в Holst) ===== */
+.fmt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 4px}
+.fmt-note{max-width:760px;font-size:12.5px;line-height:1.5;color:var(--muted);margin:2px 0 12px;white-space:pre-line}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-width:0}
+.fcard .fk{display:inline-block;font:600 11px Sora,system-ui,sans-serif;letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:2px}
+.fcard .tt{font:600 17px/1.25 Sora,system-ui,sans-serif}
+.fcard .td{font-size:12.5px;line-height:1.5;white-space:pre-line}
+.fshots{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-top:auto;scrollbar-width:thin}
+.fshot{flex:0 0 auto;width:78px;aspect-ratio:9/16;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--empty);padding:0;cursor:pointer;position:relative}
+.fshot img{width:100%;height:100%;object-fit:cover;display:block}
+.fshot span{position:absolute;left:4px;bottom:4px;font-size:10px;line-height:1;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:3px 5px;font-variant-numeric:tabular-nums}
+.fshot:hover{border-color:var(--accent)}
+.fshot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.flb .fwrap{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:calc(100vw - 24px)}
+.flb video{height:min(78vh,calc((100vw - 24px)*16/9));max-width:calc(100vw - 24px);aspect-ratio:9/16;border-radius:12px;background:#000}
+.flb .fcap{color:#fff;font:500 13px/1.35 Sora,system-ui,sans-serif;text-align:center;max-width:min(520px,calc(100vw - 32px))}
+.flb .fcap small{display:block;opacity:.65;font-weight:300;margin-top:3px}
+.flb .fnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;cursor:pointer}
+.flb .fnav.prev{left:14px}.flb .fnav.next{right:14px}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.flb .fnav{top:auto;bottom:14px;transform:none}}
+/* ===== Вкладка «Референсы» (видеомудборд съёмки) ===== */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;align-items:start}
+.ref{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.ref .rposter{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;background:var(--empty);cursor:pointer}
+.ref .rposter img{width:100%;height:100%;object-fit:cover;display:block}
+.ref .rposter span{position:absolute;font-size:10.5px;padding:3px 8px;border-radius:999px;background:rgba(20,16,12,.62);color:#fff;backdrop-filter:blur(4px)}
+.ref .rloc{left:8px;bottom:8px;max-width:calc(100% - 70px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref .rn{right:8px;bottom:8px}
+.ref .rbody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.ref .rhead{display:flex;gap:8px;align-items:flex-start}
+.ref .tt{font:600 14.5px/1.3 Sora,system-ui,sans-serif;flex:1}
+.ref .rheart{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;color:var(--warn);padding:0 2px}
+.ref .ru{font-size:12px;color:var(--muted);text-decoration:none}
+.ref .rbtn{align-self:flex-start}
+.ref.open{grid-column:1/-1;display:grid;grid-template-columns:240px 1fr}
+.ref.open .rposter{grid-row:1/3}
+.rmore{padding:0 16px 16px 12px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.rfacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;margin:0}
+.rfacts div{font-size:12.5px;line-height:1.5}.rfacts dt{font:600 10px Sora;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}.rfacts dd{margin:0}
+.rframes{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.rframes figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.rframes button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:zoom-in;background:var(--empty);aspect-ratio:9/16}
+.rframes img{width:100%;height:100%;object-fit:cover;display:block}
+.rframes figcaption{font-size:11px;line-height:1.35}.rframes figcaption b{color:var(--accent);font-weight:500;margin-right:3px}.rframes figcaption small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
+.rnote{font-size:12px;color:var(--muted)}
+@media (max-width:700px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ref .tt{font-size:13px}.ref.open{display:flex}.rmore{padding:0 12px 14px}.rframes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <style id="mobile">
 /* ===== Мобильная версия (20.12): таблица идей → карточки, вкладки и фильтры листаются пальцем ===== */
@@ -364,7 +411,7 @@ details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}
 <header>
   <h1>Контент-доска <small>Global Female Club</small></h1>
   <div class="tools">
-    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button><button data-v="tweets">Твиты</button><button data-v="yap">Яппинг</button><button data-v="authors">Авторы</button></div>
+    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button><button data-v="tweets">Твиты</button><button data-v="yap">Яппинг</button><button data-v="authors">Авторы</button><button data-v="formats">Форматы видео</button><button data-v="refs">Референсы</button></div>
     <input class="search" id="q" placeholder="Поиск…" autocomplete="off">
     <button class="btn" id="reload" title="Обновить">↻</button>
     <button class="btn primary" id="addBtn">+ Идея</button>
@@ -377,6 +424,9 @@ details.cmts ol{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.5}
 <div class="topics" id="tweetsView" hidden></div>
 <div class="topics" id="yapView" hidden></div>
 <div class="topics" id="authorsView" hidden></div>
+<div class="topics" id="refsView" hidden></div>
+<div class="topics" id="formatsView" hidden></div>
+<div class="lb flb" id="fmtLb" role="dialog" aria-modal="true" aria-label="Пример ролика"><button class="x" id="fmtX" aria-label="Закрыть">×</button><button class="fnav prev" id="fmtPrev" aria-label="Предыдущий пример">‹</button><div class="fwrap"><video id="fmtVid" controls playsinline preload="metadata"></video><div class="fcap" id="fmtCap"></div></div><button class="fnav next" id="fmtNext" aria-label="Следующий пример">›</button></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="lb" id="lb"><button class="x" id="lbX" aria-label="Закрыть">×</button><div id="lbBody"></div></div>
@@ -554,7 +604,7 @@ function renderUsage(){
 function render(){
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
   { const on = $('#views button.on'), sv = $('#views'); if (on && sv.scrollWidth > sv.clientWidth) sv.scrollLeft = on.offsetLeft - (sv.clientWidth - on.offsetWidth) / 2; }   // телефон: активная вкладка видна
-  applyTopicsView(); if (VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors') return;
+  applyTopicsView(); if (VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors' || VIEW === 'refs' || VIEW === 'formats') return;
   $('#addBtn').textContent = VIEW === 'tasks' ? '+ Задача' : '+ Идея';
   if (VIEW === 'tasks') { $('#usage').innerHTML = ''; renderTasksBar(); renderTasks(); return; }
   renderBar(); renderUsage();
@@ -563,7 +613,7 @@ function render(){
 
 /* ===== Задачи команды: канбан. Хранятся в листе «Задачи» той же таблицы ===== */
 let VIEW = 'pipe', tasks = null, whoFilter = '';
-try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : /^#(твиты|tweets)$/i.test(decodeURIComponent(location.hash)) ? 'tweets' : /^#(яппинг|yap)$/i.test(decodeURIComponent(location.hash)) ? 'yap' : /^#(авторы|authors)$/i.test(decodeURIComponent(location.hash)) ? 'authors' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
+try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : /^#(твиты|tweets)$/i.test(decodeURIComponent(location.hash)) ? 'tweets' : /^#(яппинг|yap)$/i.test(decodeURIComponent(location.hash)) ? 'yap' : /^#(авторы|authors)$/i.test(decodeURIComponent(location.hash)) ? 'authors' : /^#(референсы|refs)$/i.test(decodeURIComponent(location.hash)) ? 'refs' : /^#(форматы|formats)$/i.test(decodeURIComponent(location.hash)) ? 'formats' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
 const PEOPLE = [{n:'Дарья', c:'#6F93BE'}, {n:'Диана', c:'#5F8F4E'}, {n:'Аня', c:'#C78A00'}, {n:'Все', c:'#9a6b4f'}];
 const TSTATUS = [{id:'todo', name:'Не начато', c:'#C9BBA8'}, {id:'doing', name:'В работе', c:'#D2A867'}, {id:'done', name:'Готово', c:'#7FA86E'}];
 const BLOCKS = ['Решения и стратегия', 'Воронка и челлендж', 'Контент Дарьи', 'Аккаунт GFC', 'Организация'];
@@ -580,7 +630,7 @@ async function loadTasks(){
 }
 function setView(v){
   VIEW = v; try { localStorage.setItem('gfc-view', v); } catch(e){}
-  history.replaceState(null, '', v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : v === 'yap' ? '#яппинг' : v === 'authors' ? '#авторы' : location.pathname + location.search);
+  history.replaceState(null, '', v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : v === 'yap' ? '#яппинг' : v === 'authors' ? '#авторы' : v === 'refs' ? '#референсы' : v === 'formats' ? '#форматы' : location.pathname + location.search);
   if (v === 'tasks' && tasks === null) { $('#main').innerHTML = '<div class="loading">Загрузка задач…</div>'; loadTasks().then(render); }
   render();
 }
@@ -1099,13 +1149,55 @@ function renderTopics(){
 }
 // Вкладка «Темы»: прячем доску/задачи, показываем список; поиск сверху фильтрует темы
 function applyTopicsView(){
-  const on = VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors';
+  const on = VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors' || VIEW === 'refs' || VIEW === 'formats';
   ['#bar','#usage','#main'].forEach(sel => $(sel).hidden = on);
-  $('#topicsView').hidden = VIEW !== 'topics'; $('#tweetsView').hidden = VIEW !== 'tweets'; $('#yapView').hidden = VIEW !== 'yap'; $('#authorsView').hidden = VIEW !== 'authors';
+  $('#topicsView').hidden = VIEW !== 'topics'; $('#tweetsView').hidden = VIEW !== 'tweets'; $('#yapView').hidden = VIEW !== 'yap'; $('#authorsView').hidden = VIEW !== 'authors'; $('#refsView').hidden = VIEW !== 'refs'; $('#formatsView').hidden = VIEW !== 'formats';
   $('#addBtn').hidden = on; $('#reload').hidden = on;
-  $('#q').placeholder = VIEW === 'topics' ? 'Поиск по темам…' : VIEW === 'tweets' ? 'Поиск по веткам…' : VIEW === 'yap' ? 'Поиск по схеме и хукам…' : VIEW === 'authors' ? 'Поиск по авторам…' : 'Поиск…';
-  if (VIEW === 'topics') renderTopics(); if (VIEW === 'tweets') renderTweetsView(); if (VIEW === 'yap') renderYap(); if (VIEW === 'authors') renderAuthors();
+  $('#q').placeholder = VIEW === 'topics' ? 'Поиск по темам…' : VIEW === 'tweets' ? 'Поиск по веткам…' : VIEW === 'yap' ? 'Поиск по схеме и хукам…' : VIEW === 'authors' ? 'Поиск по авторам…' : VIEW === 'refs' ? 'Поиск: место, действие, @автор…' : VIEW === 'formats' ? 'Поиск по форматам…' : 'Поиск…';
+  if (VIEW === 'topics') renderTopics(); if (VIEW === 'tweets') renderTweetsView(); if (VIEW === 'yap') renderYap(); if (VIEW === 'authors') renderAuthors(); if (VIEW === 'refs') renderRefs(); if (VIEW === 'formats') renderFormats();
 }
+
+/* ===== Вкладка «Форматы видео»: копия доски «Смысловые и визуальные форматы видео» @newgulin (Holst, 15.11.2026).
+   Данные — formats/index.json (собирается из «Процесс работы GFC/форматы_видео/formats.json»), превью — formats/<id>.webp,
+   сами ролики играют с хранилища Holst (storage-edge.app.holst.so/storage/<id>.mp4). ===== */
+let FORMATS = null, fmtKind = '', fmtList = [], fmtIdx = 0;
+const FMT_VIDEO = id => 'https://storage-edge.app.holst.so/storage/' + id + '.mp4';
+const fmtDur = s => s >= 60 ? Math.floor(s/60) + ':' + String(s%60).padStart(2,'0') : '0:' + String(s).padStart(2,'0');
+async function loadFormats(){
+  try { const r = await fetch('formats/index.json?v=1'); FORMATS = r.ok ? await r.json() : {cards:[], groups:[]}; }
+  catch(e){ FORMATS = {cards:[], groups:[]}; }
+  if (VIEW === 'formats') renderFormats();
+}
+function renderFormats(){
+  const box = $('#formatsView');
+  if (!FORMATS) { box.innerHTML = '<div class="loading">Загрузка форматов…</div>'; loadFormats(); return; }
+  const F = FORMATS, q = query, hit = c => !q || q.split(/\s+/).every(w => (c.k+' '+c.t+' '+c.d+' '+c.g).toLowerCase().includes(w));
+  const isV = c => c.g === 'Визуальные';
+  const cards = F.cards.filter(c => hit(c) && (!fmtKind || (fmtKind === 'v') === isV(c)));
+  const nM = F.cards.filter(c => !isV(c)).length, nV = F.cards.length - nM;
+  const card = c => `<div class="fcard"><div class="tt"><span class="fk">${esc(c.k)}</span>${esc(c.t)}</div><div class="td">${esc(c.d)}</div>
+    <div class="fshots">${c.v.map((v,i) => `<button class="fshot" data-k="${esc(c.k)}" data-i="${i}" aria-label="${esc(c.t)}: пример ${i+1}"><img src="formats/${esc(v[1])}.webp" alt="" loading="lazy"><span>${fmtDur(v[2])}</span></button>`).join('')}</div></div>`;
+  const sec = (g, note) => { const list = cards.filter(c => c.g === g.g); if (!list.length) return '';
+    return `<section class="tsec"><h2>${esc(g.kind === 'v' ? 'Визуальные форматы' : g.g)}<small>${g.kind === 'v' ? 'как снято' : 'смысловые · о чём'} · ${list.length}</small></h2>${note ? `<p class="fmt-note">${esc(note)}</p>` : ''}<div class="fgrid">${list.map(card).join('')}</div></section>`; };
+  const body = F.groups.map(g => sec(g, g.kind === 'v' ? F.vIntro : g.g === 'Сериалы' ? (g.d + '\n' + F.seriesNote) : g.d)).join('');
+  box.innerHTML = `<div class="tintro">${esc(F.title)} — копия доски <a href="${esc(F.source)}" target="_blank" rel="noopener">${esc(F.author)} в Holst ↗</a>. Смысловой формат — о чём ролик, визуальный — как он снят. Схема: тема → смысловой формат → визуальный формат. Нажмите на кадр, чтобы посмотреть пример.<br>${esc(F.mIntro)}</div>
+    <div class="fmt-bar">${[['','Все',F.cards.length],['m','Смысловые',nM],['v','Визуальные',nV]].map(([k,n,c]) => `<button class="filt ${fmtKind===k?'on':''}" data-fk="${k}">${n}<b>${c}</b></button>`).join('')}</div>` +
+    (body || '<div class="empty">Ничего не нашлось</div>') +
+    `<div class="tfoot">Источник: доска «${esc(F.title)}», автор ${esc(F.author)}. Ролики-примеры — чужие, только для внутренней работы команды: смотреть приём, не перезаливать.</div>`;
+  box.querySelectorAll('.fmt-bar .filt').forEach(b => b.onclick = () => { fmtKind = b.dataset.fk; renderFormats(); });
+  box.querySelectorAll('.fshot').forEach(b => b.onclick = () => { const c = F.cards.find(x => x.k === b.dataset.k); fmtList = c.v.map((v,i) => ({v, c, i})); fmtShow(+b.dataset.i); });
+}
+function fmtShow(i){
+  fmtIdx = (i + fmtList.length) % fmtList.length; const it = fmtList[fmtIdx], vid = $('#fmtVid');
+  vid.poster = 'formats/' + it.v[1] + '.webp'; vid.src = FMT_VIDEO(it.v[0]); vid.play().catch(()=>{});
+  $('#fmtCap').innerHTML = `${esc(it.c.k)}. ${esc(it.c.t)}<small>пример ${it.i+1} из ${it.c.v.length}</small>`;
+  $('#fmtPrev').hidden = $('#fmtNext').hidden = fmtList.length < 2;
+  $('#fmtLb').classList.add('on');
+}
+function fmtClose(){ const vid = $('#fmtVid'); vid.pause(); vid.removeAttribute('src'); vid.load(); $('#fmtLb').classList.remove('on'); }
+$('#fmtX').onclick = fmtClose; $('#fmtPrev').onclick = () => fmtShow(fmtIdx - 1); $('#fmtNext').onclick = () => fmtShow(fmtIdx + 1);
+$('#fmtLb').onclick = e => { if (e.target.id === 'fmtLb') fmtClose(); };
+document.addEventListener('keydown', e => { if (!$('#fmtLb').classList.contains('on')) return; if (e.key === 'Escape') fmtClose(); if (e.key === 'ArrowLeft') fmtShow(fmtIdx - 1); if (e.key === 'ArrowRight') fmtShow(fmtIdx + 1); });
 
 /* ===== Вкладка «Авторы»: аккаунты, которые нравятся Дарье (созвон 06.11: «лента как журнал», тонкий крупный шрифт + курсив, ч/б bold-карусели) ===== */
 const AUTHORS = [
@@ -1125,6 +1217,54 @@ function renderAuthors(){
       <div class="tm"><a class="src" href="https://www.instagram.com/${esc(a.u)}/" target="_blank" rel="noopener">@${esc(a.u)} ↗</a></div></div>`).join('')}</div></section>`).join('')
       : '<div class="empty">Ничего не нашлось</div>');
 }
+
+/* ===== Вкладка «Референсы»: видеомудборд съёмки — кадры блогеров для визуала и би-роллов Дарьи.
+   Копия сайта ChatGPT gfc-shooting-moodboard (22.12): данные refs/index.json, картинки refs/img/. Шот-лист хранится в браузере (localStorage gfc-refs-shot). ===== */
+let REFS = null, refsLoading = false, refGroup = '', refShotOnly = false; const refOpen = new Set();
+let REFSHOT = new Set(); try { REFSHOT = new Set(JSON.parse(localStorage.getItem('gfc-refs-shot') || '[]')); } catch(e){}
+const REF_GROUPS = ['Город и улица', 'Дом и работа', 'У воды', 'Сад и природа'];
+function renderRefs(){
+  const box = $('#refsView');
+  if (!REFS) {
+    box.innerHTML = '<div class="loading">Загрузка референсов…</div>';
+    if (!refsLoading) { refsLoading = true;
+      fetch('refs/index.json?v=1').then(r => r.json()).then(j => { REFS = j.cards; if (VIEW === 'refs') renderRefs(); })
+        .catch(() => { box.innerHTML = '<div class="empty">Референсы не загрузились, обновите страницу</div>'; }).finally(() => { refsLoading = false; }); }
+    return;
+  }
+  const hit = r => (!refGroup || r.g === refGroup) && (!refShotOnly || REFSHOT.has(r.id)) &&
+    (!query || query.split(/\s+/).every(w => [r.t, r.u, r.loc, r.act, r.ang, r.txt, r.ins, r.cmp, r.s.map(x => x.t).join(' ')].join(' ').toLowerCase().includes(w)));
+  const list = REFS.filter(hit);
+  const chips = [''].concat(REF_GROUPS).map(g => `<button class="filt ${refGroup===g?'on':''}" data-rgrp="${esc(g)}">${g||'Все'}<b>${(g?REFS.filter(r=>r.g===g):REFS).length}</b></button>`).join('');
+  const fact = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
+  const card = r => { const open = refOpen.has(r.id), on = REFSHOT.has(r.id);
+    return `<article class="ref ${open?'open':''}" data-ref="${esc(r.id)}">
+    <button class="rposter" data-rexp="${esc(r.id)}" aria-label="${open?'Свернуть':'Кадры'}: ${esc(r.t)}"><img src="${esc(r.p)}" alt="" loading="lazy"><span class="rloc">${esc(r.loc)}</span><span class="rn">▦ ${r.s.length}</span></button>
+    <div class="rbody"><div class="rhead"><div class="tt">${esc(r.t)}</div><button class="rheart" data-rshot="${esc(r.id)}" aria-pressed="${on}" title="${on?'Убрать из шот-листа':'В шот-лист'}">${on?'♥':'♡'}</button></div>
+      <a class="ru" href="${esc(r.prof||r.src)}" target="_blank" rel="noopener">${esc(r.u)}</a>
+      <button class="filt rbtn" data-rexp="${esc(r.id)}">${open?'Свернуть ↑':'Кадры ↓'}<b>${r.s.length}</b></button></div>
+    ${open ? `<div class="rmore">
+      <dl class="rfacts">${fact('Что делает', r.act)}${fact('Камера', r.ang)}${fact('Где текст', r.txt)}${fact('Длина', r.dur)}${fact('Фрагмент', r.rng)}${fact('Как снимать', r.ins)}${fact('Композиция', r.cmp)}${fact('Важно', r.note)}</dl>
+      <div><a class="btn" href="${esc(r.src)}" target="_blank" rel="noopener">▶ Смотреть ролик в Instagram ↗</a></div>
+      ${r.sbn ? `<div class="rnote">${esc(r.sbn)}</div>` : ''}
+      <div class="rframes">${r.s.map((x,n) => `<figure><button data-rfr="${esc(r.id)}:${n}" aria-label="Увеличить кадр: ${esc(x.t||'')}"><img src="${esc(x.p)}" alt="${esc(x.t||'Кадр '+(n+1))}" loading="lazy"></button>
+        <figcaption><b>${esc(x.tm||String(n+1))}</b>${esc(x.t||'')}${x.c?`<small>Текст: ${esc(x.c)}</small>`:''}${x.i?`<small>${esc(x.i)}</small>`:''}</figcaption></figure>`).join('')}</div></div>` : ''}
+  </article>`; };
+  box.innerHTML = `<p class="tintro" style="margin-top:14px">Видеомудборд съёмки: ролики блогеров (больше всего @prosorovanastasia), разложенные на кадры, — для визуала и би-роллов Дарьи. В каждом: где стоит камера, что делает героиня, где остаётся место для текста. Нажмите на ролик — откроются кадры и подсказки, ♡ — в шот-лист на съёмку (запоминается в этом браузере).</p>
+    <div class="bar thbar" style="padding:0 0 12px">${chips}<button class="filt ${refShotOnly?'on':''}" data-rshotonly="1" style="margin-left:12px">♥ Шот-лист<b>${REFSHOT.size}</b></button></div>
+    ${list.length ? `<div class="rgrid">${list.map(card).join('')}</div>` : `<div class="empty">${refShotOnly && !REFSHOT.size ? 'Шот-лист пуст: отметьте ♡ ролики для съёмки' : 'Ничего не нашлось'}</div>`}
+    <div class="tfoot">${REFS.length} референсов, ${REFS.reduce((n,r)=>n+r.s.length,0)} кадров. Скопировано 22.12 с сайта ChatGPT gfc-shooting-moodboard; сами ролики смотрятся в Instagram по ссылке. Чтобы добавить референс, скажите Claude «добавь в референсы» и пришлите ссылку.</div>`;
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#refsView')) return;
+  const g = e.target.closest('[data-rgrp]'); if (g) { refGroup = g.dataset.rgrp; render(); return; }
+  if (e.target.closest('[data-rshotonly]')) { refShotOnly = !refShotOnly; render(); return; }
+  const h = e.target.closest('[data-rshot]'); if (h) { const id = h.dataset.rshot; REFSHOT.has(id) ? REFSHOT.delete(id) : REFSHOT.add(id);
+    try { localStorage.setItem('gfc-refs-shot', JSON.stringify([...REFSHOT])); } catch(e){} render(); return; }
+  const f = e.target.closest('[data-rfr]'); if (f) { const [id, n] = f.dataset.rfr.split(':'); const r = REFS.find(x => x.id === id); if (r) openLb(r.s.map(x => x.p), +n); return; }
+  const x = e.target.closest('[data-rexp]'); if (x) { const id = x.dataset.rexp; const was = refOpen.has(id); was ? refOpen.delete(id) : refOpen.add(id); render();
+    if (!was) { const el = document.querySelector(`#refsView .ref[data-ref="${CSS.escape(id)}"]`); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); } }
+});
 
 /* ===== Вкладка «Яппинг»: схема ролика для Дарьи. Источники: созвон 13.12 (1:25–1:36, 2:56, 3:10–3:15), PDF «триггерные заголовки» и «формулы продающих текстов», статьи про yap-видео ===== */
 const YAP_STEPS = [
