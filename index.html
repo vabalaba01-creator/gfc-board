@@ -1222,7 +1222,7 @@ function renderAuthors(){
    Копия сайта ChatGPT gfc-shooting-moodboard (22.12): данные refs/index.json, картинки refs/img/. Шот-лист хранится в браузере (localStorage gfc-refs-shot). ===== */
 let REFS = null, refsLoading = false, refGroup = '', refShotOnly = false; const refOpen = new Set();
 let REFSHOT = new Set(); try { REFSHOT = new Set(JSON.parse(localStorage.getItem('gfc-refs-shot') || '[]')); } catch(e){}
-const REF_GROUPS = ['Город и улица', 'Дом и работа', 'У воды', 'Сад и природа'];
+const REF_GROUPS = ['Горнолыжка', 'Город и улица', 'Дом и работа', 'У воды', 'Сад и природа'];
 function renderRefs(){
   const box = $('#refsView');
   if (!REFS) {
@@ -1245,15 +1245,15 @@ function renderRefs(){
       <button class="filt rbtn" data-rexp="${esc(r.id)}">${open?'Свернуть ↑':'Кадры ↓'}<b>${r.s.length}</b></button></div>
     ${open ? `<div class="rmore">
       <dl class="rfacts">${fact('Что делает', r.act)}${fact('Камера', r.ang)}${fact('Где текст', r.txt)}${fact('Длина', r.dur)}${fact('Фрагмент', r.rng)}${fact('Как снимать', r.ins)}${fact('Композиция', r.cmp)}${fact('Важно', r.note)}</dl>
-      <div><a class="btn" href="${esc(r.src)}" target="_blank" rel="noopener">▶ Смотреть ролик в Instagram ↗</a></div>
+      <div><a class="btn" href="${esc(r.src)}" target="_blank" rel="noopener">▶ Смотреть ролик ${/pinterest\./.test(r.src)?'на Пинтересте':'в Instagram'} ↗</a></div>
       ${r.sbn ? `<div class="rnote">${esc(r.sbn)}</div>` : ''}
       <div class="rframes">${r.s.map((x,n) => `<figure><button data-rfr="${esc(r.id)}:${n}" aria-label="Увеличить кадр: ${esc(x.t||'')}"><img src="${esc(x.p)}" alt="${esc(x.t||'Кадр '+(n+1))}" loading="lazy"></button>
         <figcaption><b>${esc(x.tm||String(n+1))}</b>${esc(x.t||'')}${x.c?`<small>Текст: ${esc(x.c)}</small>`:''}${x.i?`<small>${esc(x.i)}</small>`:''}</figcaption></figure>`).join('')}</div></div>` : ''}
   </article>`; };
-  box.innerHTML = `<p class="tintro" style="margin-top:14px">Видеомудборд съёмки: ролики блогеров (больше всего @prosorovanastasia), разложенные на кадры, — для визуала и би-роллов Дарьи. В каждом: где стоит камера, что делает героиня, где остаётся место для текста. Нажмите на ролик — откроются кадры и подсказки, ♡ — в шот-лист на съёмку (запоминается в этом браузере).</p>
+  box.innerHTML = `<p class="tintro" style="margin-top:14px">Видеомудборд съёмки: ролики блогеров (больше всего @prosorovanastasia) и подборка «Горнолыжка» к поездке Дарьи, разложенные на кадры, — для визуала, говорящей головы и би-роллов. В каждом: где стоит камера, что делает героиня, где остаётся место для текста. Нажмите на ролик — откроются кадры и подсказки, ♡ — в шот-лист на съёмку (запоминается в этом браузере).</p>
     <div class="bar thbar" style="padding:0 0 12px">${chips}<button class="filt ${refShotOnly?'on':''}" data-rshotonly="1" style="margin-left:12px">♥ Шот-лист<b>${REFSHOT.size}</b></button></div>
     ${list.length ? `<div class="rgrid">${list.map(card).join('')}</div>` : `<div class="empty">${refShotOnly && !REFSHOT.size ? 'Шот-лист пуст: отметьте ♡ ролики для съёмки' : 'Ничего не нашлось'}</div>`}
-    <div class="tfoot">${REFS.length} референсов, ${REFS.reduce((n,r)=>n+r.s.length,0)} кадров. Скопировано 22.12 с сайта ChatGPT gfc-shooting-moodboard; сами ролики смотрятся в Instagram по ссылке. Чтобы добавить референс, скажите Claude «добавь в референсы» и пришлите ссылку.</div>`;
+    <div class="tfoot">${REFS.length} референсов, ${REFS.reduce((n,r)=>n+r.s.length,0)} кадров. Скопировано 22.12 с сайта ChatGPT gfc-shooting-moodboard; горнолыжные — подборка с Пинтереста 22.12 (выбрала автор). Сами ролики смотрятся по ссылке. Чтобы добавить референс, скажите Claude «добавь в референсы» и пришлите ссылку.</div>`;
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#refsView')) return;
