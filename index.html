@@ -1357,7 +1357,7 @@ const IG_ICON = {
 };
 function igPost(key){
   const m = POSTMETA[key] || {}, user = m.user || 'globalfemaleclub', cap = (m.caption || '').trim();
-  return `<div class="igpost"><div class="ig-h"><img class="ig-av" src="posts/avatar.png" alt=""><b>${esc(user)}</b><span class="ig-more">•••</span></div>${carHTML(POSTS[key])}
+  return `<div class="igpost"><div class="ig-h">${user==='globalfemaleclub'?'<img class="ig-av" src="posts/avatar.png" alt="">':`<span class="ig-av" style="display:inline-flex;align-items:center;justify-content:center;background:#20201E;color:#F7F7F7;font-size:12px;font-weight:600">${esc(user[0].toUpperCase())}</span>`}<b>${esc(user)}</b><span class="ig-more">•••</span></div>${carHTML(POSTS[key])}
     <div class="ig-act">${IG_ICON.like}${IG_ICON.cmt}${IG_ICON.share}<span class="sp"></span>${IG_ICON.save}</div>
     ${cap ? `<div class="ig-cap"><b>${esc(user)}</b> ${esc(cap)}</div><button class="ig-moreb">ещё</button>` : ''}</div>`;
 }
