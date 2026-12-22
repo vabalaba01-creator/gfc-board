@@ -49,6 +49,7 @@ h1 small{font:300 12px Sora;letter-spacing:.14em;text-transform:uppercase;color:
 .filt b{font-weight:500;margin-left:4px}
 .filt i{font-style:normal;opacity:.7;margin-left:4px;font-size:11px}
 .types{display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
+.tbadge.brand-gfc{background:#132149;color:#F7F7F7;border-color:#132149}.tbadge.brand-darya{background:#20201E;color:#F7F7F7;border-color:#20201E}
 .tbadge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(42,36,32,.15);color:#4a3f36;white-space:nowrap}
 .scenes div{font-size:12px;line-height:1.4;margin-bottom:3px}.scenes .tc{display:inline-block;min-width:34px;color:#8a7f75;font-variant-numeric:tabular-nums;margin-right:4px}
 .igpost{background:#fff;color:#000;max-width:470px;border:1px solid #dbdbdb;border-radius:12px;overflow:hidden;margin-bottom:12px;font:400 14px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -479,9 +480,12 @@ async function loadPosts(){ try { const r = await fetch('posts/index.json?v='+Da
   try { const r = await fetch('posts/meta.json?v='+Date.now()); if (r.ok) POSTMETA = await r.json(); } catch(e){}
   // _v в meta.json: после замены картинок поднять номер, чтобы телефоны не показывали старые из кэша
   if (POSTMETA._v) for (const k in POSTS) POSTS[k] = POSTS[k].map(u => u + '?v=' + POSTMETA._v); }
-let items = [], query = '', stageFilter = '', typeFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
+let items = [], query = '', stageFilter = '', typeFilter = '', brandFilter = '', PASS = '', SHEET_URL = '', USAGE = {};
 // Типы идей: разговорный ролик, B-roll (текст поверх кадров), пост (фото / карусель)
 const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разговорный'}, {id:'yap', name:'Яппинг', one:'🗣 яппинг'}, {id:'tweet', name:'Твиты', one:'🐦 зачитать твит'}, {id:'broll', name:'B-roll', one:'🎞 B-roll'}, {id:'post', name:'Посты', one:'🖼 пост'}];
+// 22.12: бренд карточки — GFC или личный бренд Даши (колонка «Бренд» в таблице)
+const BRANDS = [{id:'gfc', name:'GFC', one:'GFC'}, {id:'darya', name:'Личный бренд Даши', one:'Даша'}];
+const brandBadge = it => { const b = BRANDS.find(x => x.id === it.brand); return b ? ` <span class="tbadge brand-${b.id}">${b.one}</span>` : ''; };
 const typeOf = it => it.ideaType || (it.kind === 'idea' ? 'talking' : (/^\s*post\s*$/i.test(String(it.reelLabel)) ? 'post' : 'talking'));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -562,10 +566,11 @@ async function tryPass(){
 /* ===== Отрисовка ===== */
 function match(it){
   if (typeFilter && typeOf(it) !== typeFilter) return false;
+  if (brandFilter === 'none' ? !!it.brand : brandFilter && it.brand !== brandFilter) return false;
   if (stageFilter === 'defect') { if (!it.defect) return false; }
   else if (stageFilter && (it.stage !== stageFilter || it.defect)) return false;
   if (!query) return true;
-  const hay = [it.title,it.script,it.caption,it.remarks,it.transcript,it.reelLabel,it.who,it.note,it.num,it.url].join(' ').toLowerCase();
+  const hay = [it.title,it.script,it.caption,it.refCaption,it.remarks,it.transcript,it.reelLabel,it.who,it.note,it.num,it.url].join(' ').toLowerCase();
   return query.split(/\s+/).every(w => hay.includes(w));
 }
 // Сверху вниз по пути: идеи → сценарии → на съёмку → снято → смонтировано → выложено, в самом низу брак.
@@ -584,9 +589,11 @@ function renderBar(){
     STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}"><span class="sw" style="background:${s.bar}"></span>${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
     (nd ? `<button class="filt ${stageFilter==='defect'?'on':''}" data-s="defect" title="брак — переснять, не выкладывать"><span class="sw" style="background:#C0504D"></span>Брак<b>${nd}</b></button>` : '') +
     (stageFilter!=='defect' ? `<span class="types">${[{id:'',name:'Все типы'}].concat(TYPES).map(t=>`<button class="filt tf ${typeFilter===t.id?'on':''}" data-t="${t.id}">${t.name}<b>${(t.id?items.filter(i=>typeOf(i)===t.id):items).filter(i=>(!stageFilter||i.stage===stageFilter)&&!i.defect).length}</b></button>`).join('')}</span>` : '') +
+    `<span class="types">${[{id:'',name:'Все бренды'}].concat(BRANDS, [{id:'none',name:'Без бренда'}]).map(b=>`<button class="filt bf ${brandFilter===b.id?'on':''}" data-b="${b.id}">${b.name}<b>${items.filter(i=>(!b.id||(b.id==='none'?!i.brand:i.brand===b.id))&&(stageFilter==='defect'?i.defect:(!stageFilter||i.stage===stageFilter)&&!i.defect)&&(!typeFilter||typeOf(i)===typeFilter)).length}</b></button>`).join('')}</span>` +
     `<span class="status"><span><span class="dot"></span>Синхронизировано с таблицей</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
-  $('#bar').querySelectorAll('.filt:not(.tf)').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; if (stageFilter === 'defect') typeFilter = ''; render(); });
+  $('#bar').querySelectorAll('.filt:not(.tf):not(.bf)').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; if (stageFilter === 'defect') typeFilter = ''; render(); });
   $('#bar').querySelectorAll('.filt.tf').forEach(b => b.onclick = () => { typeFilter = b.dataset.t; render(); });
+  $('#bar').querySelectorAll('.filt.bf').forEach(b => b.onclick = () => { brandFilter = b.dataset.b; render(); });
 }
 
 // Шкала расхода: ElevenLabs (расшифровка) и Apify (скачивание и просмотры). Цифры присылает сервер раз в час.
@@ -778,7 +785,7 @@ function renderPipe(){
     const cls = (has, stageIdx) => (has ? '' : 'empty') + (k(it) === stageIdx ? ' cur' : '');
     const nx = STAGES[k(it)].next;
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
-      <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
+      <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${brandBadge(it)}${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
           <div class="idea-t">${esc(tp ? tp.text.slice(0, 120) : it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0) + ' refcell')}
       ${cell(tr, cls(it.transcript, 0))}
@@ -814,11 +821,13 @@ function openCard(key){
     (it.note?`<div class="txt" style="margin-top:8px">${esc(it.note)}</div>`:''));
   const ty = typeOf(it);
   html += `<div class="sec"><h4>Тип идеи</h4><select id="edType">${TYPES.map(t=>`<option value="${t.id}" ${t.id===ty?'selected':''}>${t.one}</option>`).join('')}</select></div>`;
+  html += `<div class="sec"><h4>Бренд</h4><select id="edBrand"><option value="" ${!it.brand?'selected':''}>— не указан</option>${BRANDS.map(b=>`<option value="${b.id}" ${b.id===it.brand?'selected':''}>${b.name}</option>`).join('')}</select></div>`;
   if (ty==='broll') html += sec(2, 'Текст на экране', it.transcript ? txt(it.transcript) : '<div class="muted">—</div>') +
     ((it.frames||[]).some(f=>f.img) ? sec('', 'Кадры референса', `<div class="slides">${it.frames.filter(f=>f.img).map(f=>`<figure><a href="${esc(f.img)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(f.img)}" alt=""></a>${f.t?`<figcaption class="muted">${esc(f.t)}</figcaption>`:''}</figure>`).join('')}</div>`) : '');
   else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', (it.frames.some(f=>f.img) ? carHTML(it.frames.map(f=>f.img).filter(Boolean)) : '') + `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${esc(f.text||'— без текста')}</figcaption></figure>`).join('')}</div>`);
   else if (ty !== 'tweet') html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
     : `<div class="muted">${it.processing==='нужен файл'?'Не скачалось по ссылке — перешлите видео боту @reelgfcbot.':it.processing?esc(it.processing):'—'}</div>`);
+  if (ty !== 'tweet') html += sec('', 'Описание исходника <span class="muted">— подпись под референсом в оригинале</span>', `<textarea id="edRefCaption" style="min-height:90px" placeholder="Подтянется само из Instagram. Если нет — вставьте подпись из оригинала">${esc(it.refCaption||'')}</textarea>`);
   const sp = splitScript(it.script), tp = ty==='tweet' ? parseTweetScript(it.script) : null;
   if (tp) html += sec(3, 'Зачитать пост', `<div class="txt" style="font-size:15px">${esc(tp.text)}</div>${tp.ru?`<div class="txt muted" style="margin-top:8px">${esc(tp.ru)}</div>`:''}
       <div class="muted" style="margin-top:8px">${esc(tp.meta)}</div>${tp.url?`<div class="links" style="margin-top:6px"><a class="btn" href="${esc(tp.url)}" target="_blank" rel="noopener">Открыть пост со всеми комментариями ↗</a></div>`:''}`) +
@@ -827,7 +836,7 @@ function openCard(key){
   html += sec(tp ? '' : 3, tp ? 'Текст карточки <span class="muted">— как записано в таблице, можно править</span>' : 'Сценарий для Дарьи', `<textarea id="edScript" placeholder="Перепишите референс под Дарью…">${esc(sp.script)}</textarea>
     <details class="yap" ${sp.yap||ty==='yap'?'open':''}><summary>🗣 Сценарий для яппинга <span class="muted">— темы, на которые Дарья говорит своими словами</span></summary>
     <textarea id="edYap" placeholder="Одна тема на строку: хук или вопрос, о чём рассказать, к чему подвести…">${esc(sp.yap)}</textarea></details>`);
-  html += sec('', 'Подпись к посту', `<textarea id="edCaption" style="min-height:90px">${esc(it.caption||'')}</textarea>`);
+  html += sec('', 'Наше описание <span class="muted">— переписано по описанию исходника</span>', `<textarea id="edCaption" style="min-height:90px">${esc(it.caption||'')}</textarea>`);
   if (it.remarks) html += sec('', 'Заметки к съёмке', txt(it.remarks));
   html += sec(4, 'Исходник', `<input id="edSource" placeholder="Ссылка на исходник на Диске" value="${esc(it.source||'')}">${it.source?`<div style="margin-top:6px"><a href="${esc(it.source)}" target="_blank" rel="noopener">Открыть исходник ↗</a></div>`:''}`);
   html += `<div class="save"><button class="btn primary" id="saveCard">Сохранить</button></div>`;
@@ -839,6 +848,11 @@ function openCard(key){
   $('#dBody').innerHTML = html;
   $('#dBody').querySelectorAll('.step').forEach(b => b.onclick = () => moveTo(it, b.dataset.stage));
   if ($('#dNext')) $('#dNext').onclick = e => goNext(it.key, e.currentTarget);
+  $('#edBrand').onchange = async e => {   // 22.12: бренд сохраняется сразу
+    const brand = e.target.value;
+    try { await api({action:'updateCard', card: it.key, fields: {brand}}); it.brand = brand; toast('Бренд сохранён'); render(); }
+    catch(err){ e.target.value = it.brand || ''; toast('Ошибка: '+err.message); }
+  };
   $('#edType').onchange = async e => {   // тип сохраняется сразу, без кнопки «Сохранить»
     const ideaType = e.target.value, prev = it.ideaType;
     try { await api({action:'updateCard', card: it.key, fields: {ideaType}}); it.ideaType = ideaType; toast('Тип идеи сохранён'); render(); openCard(it.key); }
@@ -857,7 +871,8 @@ function openCard(key){
     catch(e){ toast('Ошибка: ' + e.message); b.disabled = false; b.textContent = 'Обновить: собрать пост и комментарии'; }
   };
   $('#saveCard').onclick = async () => {
-    const fields = { script: joinScript($('#edScript').value, $('#edYap').value), caption: $('#edCaption').value, source: $('#edSource').value.trim(), ideaType: $('#edType').value };
+    const fields = { script: joinScript($('#edScript').value, $('#edYap').value), caption: $('#edCaption').value, source: $('#edSource').value.trim(), ideaType: $('#edType').value, brand: $('#edBrand').value };
+    if ($('#edRefCaption')) fields.refCaption = $('#edRefCaption').value;
     try { await api({action:'updateCard', card: it.key, fields}); Object.assign(it, fields); toast('Сохранено в таблицу'); render(); }
     catch(e){ toast('Ошибка: '+e.message); }
   };
