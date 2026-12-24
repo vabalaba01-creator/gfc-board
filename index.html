@@ -249,6 +249,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .topic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
 .topic.done{opacity:.6}
+.twdone{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.twdone button{font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;border:0;border-radius:10px;padding:8px 12px;background:var(--ok);color:#fff}.topic.made{background:var(--ok-soft)}.topic.made .td{opacity:.6}
 .topic .tt{font:600 17px/1.25 Sora,system-ui,sans-serif}
 .topic .td{font-size:12.5px;line-height:1.5;white-space:pre-line}
 .topic .tm{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:auto}
@@ -965,7 +966,7 @@ function renderReactions(){
   const hit = t => !query || query.split(/\s+/).every(w => [t.t,t.g,t.a,t.l,'твит реакция'].join(' ').toLowerCase().includes(w));
   const list = TWEETS.filter(t => tvis('x'+t.n) && hit(t)); if (!list.length) return '';
   const groups = []; list.forEach(t => { const g = groups.find(x => x.g===t.g); g ? g.items.push(t) : groups.push({g:t.g, items:[t]}); });
-  const card = t => `<article class="topic tweet"><a href="${esc(t.u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(t.img)}" alt=""></a>
+  const card = t => `<article class="topic tweet ${doneFor('x'+t.n).length?'made':''}">${doneBadge('x'+t.n)}<a href="${esc(t.u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(t.img)}" alt=""></a>
     <div class="td">${tr('x'+t.n, t.t, t.ru)}</div><div class="tm">${t.ru?`<button class="filt ru ${(RU.all||RU['x'+t.n])?'on':''}" data-ru="x${t.n}">${(RU.all||RU['x'+t.n])?'Оригинал':'По-русски'}</button>`:'<span class="tag">нет перевода</span>'}${tweetBtns('x'+t.n)}<span class="tag">${esc(t.a)}</span><span class="tag">♥ ${esc(t.l)}</span><a class="src" href="${esc(t.u)}" target="_blank" rel="noopener">открыть ↗</a></div>${cmtBlock('x'+t.n)}</article>`;
   return `<section class="tsec"><h2>Твиты X<small>залетевшие посты без обсуждения · 1–17 декабря · ${list.length}</small></h2>
     <div class="tintro">Залетевшие англоязычные посты по темам созвона. Дарья зачитывает тему и отвечает: соглашается или спорит. Клик по картинке открывает твит. </div>
@@ -1073,6 +1074,22 @@ async function tweetToIdeas(id, btn, kind){
         toast(kind === 'yap' ? 'На доске: этап «Сценарий», тип яппинг' : kind === 'post' ? 'На доске: этап «Сценарий», тип «Пост»' : kind === 'broll' ? 'На доске: этап «Сценарий», тип B-roll' : 'На доске: этап «Сценарий», зачитать твит'); renderTweetsView(); load(); }
   catch(e){ toast('Ошибка: ' + e.message); renderTweetsView(); }
 }
+/* 24.12: метка «уже сделано» на твитах и ветках, чтобы не брать второй раз.
+   Уже сделанные посты связаны по ID (DONE_TWEETS). Новые находятся сами: карточка, отправленная с этой вкладки, дошла до «Смонтировано»;
+   у готовой карточки исходник — этот же твит; либо в её заметке «из Яппинга, строка N» стоит строка карточки твита. */
+const DONE_TWEETS = {x13:'idea261223-170417-51', x15:'idea261223-170417-51', w06:'idea261223-170426-11', x24:'idea261223-170435-65', w03:'idea261223-171940-72',
+  x21:'idea261223-171947-72', x17:'idea261223-171947-72', w2_T01:'idea261223-171956-90', w3_02:'idea261223-172004-56', w3_19:'idea261223-173229-91', w3_04:'idea261223-173239-25', w4_02:'idea261218-145510-39'};
+const postCode = u => (String(u || '').match(/(?:post|status)\/([\w-]+)/) || [])[1] || '';
+function doneFor(id){
+  const isDone = i => ['edited','ready','posted'].includes(i.stage) || (POSTS[i.key] || []).length > 0;
+  const sv = typeof SAVED[id] === 'string' ? {tweet: SAVED[id]} : (SAVED[id] || {}), code = postCode(reactUrl(id));
+  const mine = items.filter(i => Object.values(sv).includes(i.key) || (code && (postCode(i.url) === code || postCode(i.source) === code)));
+  const known = new Set(Object.values(DONE_TWEETS)), rows = new Set(mine.map(i => i.row));
+  const viaNote = i => !known.has(i.key) && (() => { const m = String(i.note || '').match(/из Яппинга,\s*строк[аи]\s+([\d\s,и]+)/i); return !!m && (m[1].match(/\d+/g) || []).some(n => rows.has(+n)); })();
+  return items.filter(i => isDone(i) && (i.key === DONE_TWEETS[id] || mine.includes(i) || viaNote(i)));
+}
+const doneBadge = id => { const d = doneFor(id); return d.length ? `<div class="twdone">${d.map(i => { const post = typeOf(i) === 'post' || (POSTS[i.key] || []).length;
+  return `<button data-open="${esc(i.key)}" title="Открыть карточку">✓ ${post ? 'Пост уже сделан: ' + esc(i.title) : typeOf(i) === 'broll' ? 'B-roll уже сделан' : 'Ролик уже сделан'}${i.stage === 'posted' ? ' · выложен' : ''}</button>`; }).join('')}</div>` : ''; };
 const tweetBtns = id => { const sv = typeof SAVED[id] === 'string' ? {tweet: SAVED[id]} : (SAVED[id] || {});
   // Кнопки не взаимоисключающие: одну карточку можно отправить и в яппинг, и в B-roll, и в твиты — она остаётся в списке
   const b = (kind, on, off, title) => `<button class="filt act ${sv[kind]?'done':''}" data-save="${id}" data-kind="${kind}" title="${title}" ${sv[kind]?'disabled':''}>${sv[kind]?'✓ '+on:'→ '+off}</button>`;
@@ -1094,7 +1111,7 @@ function threadCard(t){
   const ans = (t.a||[]).map(a => `<li><b>@${esc(a.u)}</b>${a.l?` <span class="muted">♥ ${esc(a.l)}</span>`:''} — ${tr(t.id, a.t, a.ru)}</li>`).join('');
   const isRu = RU.all || RU[t.id];
   const shots = [t.img].concat((t.a||[]).map(a=>a.img)).filter(Boolean);
-  return `<article class="topic thread ${t.top?'top':''}">
+  return `<article class="topic thread ${t.top?'top':''} ${doneFor(t.id).length?'made':''}">${doneBadge(t.id)}
     <div class="tm" style="margin:0"><span class="tag acc both">${esc(t.th)}</span>${t.top?'<span class="tag ok">★ сильная ветка</span>':''}${t.kind==='Германия'?'<span class="tag">немецкий контекст</span>':''}<span class="src">${esc(t.dt||'')}</span></div>
     <div class="tt"><a href="${esc(t.url)}" target="_blank" rel="noopener">@${esc(t.u)}</a></div>
     <div class="td">${tr(t.id, t.t, t.ru)}</div>${t.note?`<div class="muted" style="font-size:12px">💡 ${esc(t.note)}</div>`:''}
@@ -1137,6 +1154,7 @@ function renderTweetsView(){
   $('#tweetsView').querySelectorAll('[data-cmt]').forEach(b => b.onclick = () => { const c = CMT[b.dataset.cmt];
     if (c && !b.closest('details')) { c.open = !c.open; renderTweetsView(); } else loadComments(b.dataset.cmt); });
   $('#tweetsView').querySelectorAll('details.cmts').forEach(d => d.ontoggle = () => { const id = (d.querySelector('[data-cmt]')||{}).dataset?.cmt; if (id && CMT[id]) CMT[id].open = d.open; });
+  $('#tweetsView').querySelectorAll('.twdone [data-open]').forEach(b => b.onclick = () => openCard(b.dataset.open));
   const lb = $('#tweetsView').querySelector('[data-liked]'); if (lb) lb.onclick = () => { likedOnly = !likedOnly; renderTweetsView(); };
   const lt = $('#likedThemes'); if (lt) lt.onclick = themesFromLiked;
   const hb = $('#tweetsView').querySelector('[data-hidden]'); if (hb) hb.onclick = () => { showHidden = !showHidden; renderTweetsView(); };
