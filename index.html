@@ -776,7 +776,7 @@ function renderPipe(){
       : k(it) >= SI.shot ? none('+ добавить ссылку') : none();
     // 5. Готовый ролик
     const fin = POSTS[it.key] || [];
-    const reel = (fin.length ? `<div class="slides-mini">${fin.slice(0,4).map(s=>`<img loading="lazy" src="${esc(s)}" alt="">`).join('')}</div>` : '') + (it.reelDrive ? `<a class="cell-link" href="${esc(it.reelDrive)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📁 ${esc(it.reelLabel.replace(/\s*\(.*$/,'') || 'ролик')}</a>`
+    const reel = (fin.length ? `<div class="slides-mini">${fin.slice(0,4).map(s=>`<img loading="lazy" src="${esc(s.replace('.mp4','.jpg'))}" alt="">`).join('')}</div>` : '') + (it.reelDrive ? `<a class="cell-link" href="${esc(it.reelDrive)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📁 ${esc(it.reelLabel.replace(/\s*\(.*$/,'') || 'ролик')}</a>`
       : it.reelLabel ? esc(it.reelLabel) : (fin.length ? '' : none()));
     // 6. Выложено + метрики
     const posted = it.stage==='posted'
@@ -1385,7 +1385,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.ig-moreb'
 function carHTML(urls){
   if (!urls || !urls.length) return '';
   const many = urls.length > 1;
-  return `<div class="car" data-urls="${esc(JSON.stringify(urls))}"><div class="track">${urls.map((u,i)=>`<img ${i>1?'loading="lazy" ':''}src="${esc(u)}" alt="Слайд ${i+1}" draggable="false">`).join('')}</div>`
+  return `<div class="car" data-urls="${esc(JSON.stringify(urls))}"><div class="track">${urls.map((u,i)=>/\.mp4/.test(u) ? `<video src="${esc(u)}" poster="${esc(u.replace('.mp4','.jpg'))}" controls loop playsinline preload="none" style="flex:0 0 100%;width:100%;display:block;aspect-ratio:9/16;background:#0d2a55"></video>` : `<img ${i>1?'loading="lazy" ':''}src="${esc(u)}" alt="Слайд ${i+1}" draggable="false">`).join('')}</div>`
     + (many ? `<button class="nav prev" disabled aria-label="Назад">‹</button><button class="nav next" aria-label="Вперёд">›</button><span class="cnt">1 / ${urls.length}</span><div class="dots">${urls.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>` : '') + '</div>';
 }
 const carIdx = car => { const t = car.querySelector('.track'); return Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); };
