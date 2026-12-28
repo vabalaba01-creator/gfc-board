@@ -262,6 +262,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .tfoot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;max-width:760px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .mat img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}.mat .tm{display:flex;gap:14px;flex-wrap:wrap}
+.mbot{font-size:12px;color:var(--muted);margin:2px 0 10px}.mlink{display:block;font-size:12.5px;color:var(--ink);overflow-wrap:anywhere;margin:3px 0 8px}.mcopy{width:100%;white-space:normal;color:var(--ink)}
+.mall{max-width:760px;margin:12px 0 4px}.mall .mlink{font-size:14px}.mall .mcopy{width:auto;align-self:flex-start}
 @media (max-width:640px){.mgrid{grid-template-columns:1fr 1fr;gap:10px}}
 .topics .empty{color:var(--muted);padding:30px 0}
 .topic.thread.top{border-color:var(--accent)}.yapmini{margin-top:6px;font-size:11.5px;color:var(--accent)}details.yap{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}details.yap summary{cursor:pointer;font-weight:500;font-size:13px}details.yap textarea{margin-top:8px;min-height:120px}.filt.act{font-size:11px;padding:4px 9px}.filt.act:disabled{opacity:.6;cursor:default}.filt.ru{color:var(--accent);border-color:var(--accent)}.filt.ru.on{background:var(--accent);color:#fff}.topic .tt a{color:inherit;text-decoration:none}.answers{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}.answers li{margin:3px 0}.shots summary{cursor:pointer;font-size:12px;color:var(--muted)}.shotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.shotgrid img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
@@ -477,7 +479,7 @@ html:not([lang=en]) .en-only{display:none!important}
   <div class="gerr" id="gErr"></div><button class="btn primary" type="submit">Войти</button>
 </form></div>
 
-<script src="i18n/en.js?v=2"></script>
+<script src="i18n/en.js?v=3"></script>
 <script src="i18n/i18n.js?v=2"></script>
 <script>
 /* ===== Настройки ===== */
@@ -1276,14 +1278,22 @@ const MATERIALS = [
   {g:'12 материалов к челленджу', key:'CONFIDENCE', n:"The Confidence Evidence Book", f:'11_Confidence_Evidence'},
   {g:'12 материалов к челленджу', key:'PROMISE', n:"Small Promises, Stronger Self-Trust", f:'12_Small_Promises'},
 ];
+const LEAD = 'https://globalfemaleclub.github.io/';   // публичная страница гайдов (28.12), сборка — «лид-магниты/build.py»; адрес гайда = кодовое слово
+const leadLink = u => `<a class="mlink" href="${u}" target="_blank" rel="noopener" data-no-i18n>${u.replace('https://','').replace('/','/<wbr>')}</a><button class="btn mcopy" data-copy="${u}">Скопировать ссылку</button>`;
 function renderMaterials(){
   const list = MATERIALS.filter(m => !query || I18N.hay([m.g, m.n, m.key]).toLowerCase().includes(query));
-  $('#materialsView').innerHTML = `<p class="muted" style="max-width:760px;margin:14px 0 4px">Готовые файлы GFC: открыть или скачать.</p>` +
+  $('#materialsView').innerHTML = `<p class="muted" style="max-width:760px;margin:14px 0 4px">Готовые файлы GFC: открыть или скачать.</p>
+    <div class="topic mall"><div class="tt">Общая страница со всеми гайдами</div><div class="td">Ссылка для шапки профиля и закреплённого поста. Для бота берите ссылку под нужным гайдом.</div>${leadLink(LEAD)}</div>` +
     (list.length ? [...new Set(list.map(m => m.g))].map(g => `<section class="tsec"><h2>${esc(g)}</h2><div class="mgrid">${list.filter(m => m.g === g).map(m => `<div class="topic mat">
       <a href="materials/${m.f}.pdf" target="_blank" rel="noopener"><img src="materials/covers/${m.f}.jpg" width="600" height="849" loading="lazy" alt="${esc(m.n)}"></a>
       <div class="tt" data-no-i18n>${esc(m.n)}</div><div class="td"><span>Слово в комментарии:</span> <b data-no-i18n>${esc(m.key)}</b></div>
+      <div class="mbot"><span>Ссылка для бота:</span>${leadLink(LEAD + m.key.toLowerCase() + '/')}</div>
       <div class="tm"><a class="src" href="materials/${m.f}.pdf" target="_blank" rel="noopener">Открыть PDF ↗</a><a class="src" href="materials/${m.f}.pdf" download>Скачать ↓</a></div></div>`).join('')}</div></section>`).join('')
       : '<div class="empty">Ничего не нашлось</div>');
+  $('#materialsView').querySelectorAll('.mcopy').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast('Скопировано: ' + b.dataset.copy.replace('https://','')); }
+    catch(e){ toast(b.dataset.copy); }
+  });
 }
 
 /* ===== Вкладка «Авторы»: аккаунты, которые нравятся Дарье (созвон 06.11: «лента как журнал», тонкий крупный шрифт + курсив, ч/б bold-карусели) ===== */
