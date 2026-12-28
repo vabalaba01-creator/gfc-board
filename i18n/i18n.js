@@ -32,8 +32,10 @@
     [/^(←|→|✓|🎞|📁|⚠️|💡) ([\s\S]+)$/, m => { const r = find(m[2]); return r == null ? null : `${m[1]} ${r}`; }],
     [/^Пост уже сделан: ([\s\S]+?)( · выложен)?$/, m => `Post already made: ${soft(m[1])}${m[2] ? ' · posted' : ''}`],
     [/^Прислал\(а\): ([\s\S]+)$/, m => `Sent by: ${soft(m[1])}`],
-    [/^Пост — ([\s\S]+)$/, m => `Post — ${soft(m[1])}`],
-    [/^Ролик (\d+)( — ([\s\S]+))?$/, m => `Video ${m[1]}${m[2] ? ' — ' + soft(m[3]) : ''}`],
+    [/^(Ролик (\d+)|Пост|Рилс на паузу)( — ([\s\S]+))?$/, m => {   // подпись готового: «Ролик 31 — First Hour (ролик + обложка)»
+      const name = m[4] ? label(m[4]) : ''; if (name == null) return null;   // хвост незнакомый — целиком на сервер
+      return (m[2] ? `Video ${m[2]}` : m[1] === 'Пост' ? 'Post' : 'Pause reel') + (name ? ` — ${name}` : ''); }],
+    [/^(@[\w.]+) в Holst ↗$/, m => `${m[1]} on Holst ↗`],
     [/^(Ошибка|Не удалось загрузить|Задачи не загрузились|Отметки не загрузились|Не сохранилось|Комментарии не собрались|Темы не получились|Скопировано|Текст|Кадры|Свернуть|Увеличить кадр): ([\s\S]+)$/,
       m => `${UI[m[1] + ':'] || UI[m[1]] || m[1]}: ${soft(m[2])}`],
     [/^· ([\s\S]+)$/, m => { const r = find(m[1]); return r == null ? null : `· ${r}`; }],
@@ -44,6 +46,13 @@
     [/^([\s\S]+): пример (\d+)$/, m => `${soft(m[1])}: example ${m[2]}`],
     [/^— ([\s\S]+)$/, m => { const r = find(m[1]); return r == null ? null : `— ${r}`; }],
   ];
+  const TAIL = [[/слайд(ов|а)?(?= \d)/g, 'slide'], [/(\b1) слайд(?![а-я])/g, '$1 slide'], [/слайд(ов|а)?/g, 'slides'], [/ролик/g, 'video'], [/обложк[аи]/g, m => m.endsWith('и') ? 'covers' : 'cover'],
+    [/варианта музыки/g, 'music options'], [/варианта/g, 'versions'], [/спокойная музыка/g, 'calm music'], [/бит(?![а-я])/g, 'beat'], [/НУЖНО ДОДЕЛАТЬ/g, 'TO FINISH'], [/Даша/g, 'Dasha']];
+  function label(s){
+    const i = s.lastIndexOf(' ('), head = i > 0 ? s.slice(0, i) : s; let tail = i > 0 ? s.slice(i) : '';
+    TAIL.forEach(([re, to]) => tail = tail.replace(re, to));
+    const h = find(head); return h == null || CY.test(tail) ? null : h + tail;
+  }
   function find(s){
     if (!CY.test(s)) return s;
     let r = own(UI, s) ?? own(STATIC, s) ?? own(SERVER, s); if (r != null) return r;
