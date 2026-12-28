@@ -507,6 +507,11 @@ const TYPES = [{id:'talking', name:'Разговорные', one:'🎙 разг�
 // 22.12: бренд карточки — GFC или личный бренд Даши (колонка «Бренд» в таблице)
 const BRANDS = [{id:'gfc', name:'GFC', one:'GFC'}, {id:'darya', name:'Личный бренд Даши', one:'Даша'}];
 const brandBadge = it => { const b = BRANDS.find(x => x.id === it.brand); return b ? ` <span class="tbadge brand-${b.id}">${b.one}</span>` : ''; };
+// 28.12 (автор): русский исходник в английском виде не переводим, только наше (сценарий, описание, заметки).
+// Наши пометки «Слайд 1:», «Подпись:», «[голос за кадром]» языком исходника не считаются
+const ruSource = v => { const t = String(v||'').replace(/\[[^\]]*\]|Слайд \d+:|Подпись:|\(референс[^)]*\)/g, ''); return (t.match(/[а-яё]/gi)||[]).length > (t.match(/[a-z]/gi)||[]).length; };
+const srcAttr = v => ruSource(v) ? ' data-no-i18n' : '';
+const titleAttr = it => !it.script && !it.note ? srcAttr(it.transcript) : '';   // заголовок взят из расшифровки
 const typeOf = it => it.ideaType || (it.kind === 'idea' ? 'talking' : (/^\s*post\s*$/i.test(String(it.reelLabel)) ? 'post' : 'talking'));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -717,7 +722,7 @@ async function setTaskStatus(t, st){
 function openTask(id){
   const t = id ? tasks.find(x => x.id === id) : {id:'', title:'', who: whoFilter || '', status:'todo', block:'', due:'', note:'', src:'', order: String(Date.now())};
   if (!t) return;
-  $('#dTitle').textContent = id ? 'Задача' : 'Новая задача';
+  $('#dTitle').removeAttribute('data-no-i18n'); $('#dTitle').textContent = id ? 'Задача' : 'Новая задача';
   const who = new Set(whoList(t));
   const sec = (h, inner) => `<div class="sec"><h4>${h}</h4>${inner}</div>`;
   $('#dBody').innerHTML =
@@ -780,9 +785,9 @@ function renderPipe(){
       : none('нет референса');
     // 2. Расшифровка
     const shots = (it.frames || []).filter(f => f.img);
-    const tr = typeOf(it)==='broll' && (shots.length || it.transcript) ? `${shots.length?`<div class="slides-mini">${shots.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div>`:''}<div class="clamp">${esc(it.transcript||'')}</div>`
-      : typeOf(it)==='post' && it.frames && it.frames.length ? `<div class="slides-mini">${it.frames.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div><div class="clamp">${esc(it.frames.map(f=>f.text).filter(Boolean).join(' · '))}</div>`
-      : it.transcript ? `<div class="clamp">${esc(it.transcript)}</div>`
+    const tr = typeOf(it)==='broll' && (shots.length || it.transcript) ? `${shots.length?`<div class="slides-mini">${shots.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div>`:''}<div class="clamp"${srcAttr(it.transcript)}>${esc(it.transcript||'')}</div>`
+      : typeOf(it)==='post' && it.frames && it.frames.length ? `<div class="slides-mini">${it.frames.slice(0,4).map(f=>`<img loading="lazy" src="${esc(f.img)}" alt="">`).join('')}</div><div class="clamp"${srcAttr(it.frames.map(f=>f.text).join(' '))}>${esc(it.frames.map(f=>f.text).filter(Boolean).join(' · '))}</div>`
+      : it.transcript ? `<div class="clamp"${srcAttr(it.transcript)}>${esc(it.transcript)}</div>`
       : typeOf(it)==='yap' && !it.url ? none('без референса — темы в сценарии')
       : typeOf(it)==='tweet' ? (tp ? `<div class="clamp" style="-webkit-line-clamp:8">${esc(tp.text)}</div>${tp.ru?`<div class="clamp muted ru-only" style="margin-top:6px;-webkit-line-clamp:6">${esc(tp.ru)}</div>`:''}` : `<div class="clamp">${esc(it.note||'')}</div>`)
       : it.processing==='нужен файл' ? `<span style="color:var(--warn)">нужно видео файлом</span>`
@@ -807,7 +812,7 @@ function renderPipe(){
     const nx = STAGES[k(it)].next;
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
       <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${brandBadge(it)}${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
-          <div class="idea-t">${esc(tp ? tp.text.slice(0, 120) : it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
+          <div class="idea-t"${tp ? '' : titleAttr(it)}>${esc(tp ? tp.text.slice(0, 120) : it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0) + ' refcell')}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
@@ -828,11 +833,11 @@ function renderPipe(){
 /* ===== Карточка: весь путь одной идеи ===== */
 function openCard(key){
   const it = items.find(i => i.key === key); if (!it) return;
-  $('#dTitle').textContent = it.title;
+  $('#dTitle').toggleAttribute('data-no-i18n', !!titleAttr(it)); $('#dTitle').textContent = it.title;
   const cur = SI[it.stage];
   const steps = STAGES.map((s,i)=>`<button class="step ${i<cur?'done':i===cur?'cur':''}" data-stage="${s.id}">${s.name}</button>`).join('');
   const sec = (n, h, inner) => `<div class="sec"><h4><span class="n">${n}</span>${h}</h4>${inner}</div>`;
-  const txt = s => s ? `<div class="txt">${esc(s)}</div>` : '<div class="muted">—</div>';
+  const txt = (s, attr='') => s ? `<div class="txt"${attr}>${esc(s)}</div>` : '<div class="muted">—</div>';
   const nx = STAGES[cur].next;
   let html = `<div class="stepper">${steps}</div>${nx && !it.defect?`<div style="margin:10px 0"><button class="nextbtn big" id="dNext">${nx}</button></div>`:''}${it.defect?'<div class="defect" style="margin:6px 0">⚠️ Брак — переснять, не выкладывать (см. заметки к съёмке)</div>':''}<div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
   html += sec(1, 'Референс', refMetrics(it) +
@@ -843,12 +848,12 @@ function openCard(key){
   const ty = typeOf(it);
   html += `<div class="sec"><h4>Тип идеи</h4><select id="edType">${TYPES.map(t=>`<option value="${t.id}" ${t.id===ty?'selected':''}>${t.one}</option>`).join('')}</select></div>`;
   html += `<div class="sec"><h4>Бренд</h4><select id="edBrand"><option value="" ${!it.brand?'selected':''}>— не указан</option>${BRANDS.map(b=>`<option value="${b.id}" ${b.id===it.brand?'selected':''}>${b.name}</option>`).join('')}</select></div>`;
-  if (ty==='broll') html += sec(2, 'Текст на экране', it.transcript ? txt(it.transcript) : '<div class="muted">—</div>') +
+  if (ty==='broll') html += sec(2, 'Текст на экране', it.transcript ? txt(it.transcript, srcAttr(it.transcript)) : '<div class="muted">—</div>') +
     ((it.frames||[]).some(f=>f.img) ? sec('', 'Кадры референса', `<div class="slides">${it.frames.filter(f=>f.img).map(f=>`<figure><a href="${esc(f.img)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(f.img)}" alt=""></a>${f.t?`<figcaption class="muted">${esc(f.t)}</figcaption>`:''}</figure>`).join('')}</div>`) : '');
-  else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', (it.frames.some(f=>f.img) ? carHTML(it.frames.map(f=>f.img).filter(Boolean)) : '') + `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${esc(f.text||'— без текста')}</figcaption></figure>`).join('')}</div>`);
-  else if (ty !== 'tweet') html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript)
+  else if (ty==='post' && it.frames && it.frames.length) html += sec(2, 'Слайды референса', (it.frames.some(f=>f.img) ? carHTML(it.frames.map(f=>f.img).filter(Boolean)) : '') + `<div class="slides">${it.frames.map(f=>`<figure><img loading="lazy" src="${esc(f.img)}" alt=""><figcaption><span class="muted">${f.n}.</span> ${f.text ? `<span${srcAttr(it.frames.map(x=>x.text).join(' '))}>${esc(f.text)}</span>` : '— без текста'}</figcaption></figure>`).join('')}</div>`);
+  else if (ty !== 'tweet') html += sec(2, 'Расшифровка референса', it.transcript ? txt(it.transcript, srcAttr(it.transcript))
     : `<div class="muted">${it.processing==='нужен файл'?'Не скачалось по ссылке — перешлите видео боту @reelgfcbot.':it.processing?esc(it.processing):'—'}</div>`);
-  if (ty !== 'tweet') html += sec('', 'Описание исходника <span class="muted">— подпись под референсом в оригинале</span>', `<textarea id="edRefCaption" style="min-height:90px" placeholder="Подтянется само из Instagram. Если нет — вставьте подпись из оригинала">${esc(it.refCaption||'')}</textarea>`);
+  if (ty !== 'tweet') html += sec('', 'Описание исходника <span class="muted">— подпись под референсом в оригинале</span>', `<textarea id="edRefCaption"${srcAttr(it.refCaption)} style="min-height:90px" placeholder="Подтянется само из Instagram. Если нет — вставьте подпись из оригинала">${esc(it.refCaption||'')}</textarea>`);
   const sp = splitScript(it.script), tp = ty==='tweet' ? parseTweetScript(it.script) : null;
   if (tp) html += sec(3, 'Зачитать пост', `<div class="txt" style="font-size:15px">${esc(tp.text)}</div>${tp.ru?`<div class="txt muted ru-only" style="margin-top:8px">${esc(tp.ru)}</div>`:''}
       <div class="muted" style="margin-top:8px">${esc(tp.meta)}</div>${tp.url?`<div class="links" style="margin-top:6px"><a class="btn" href="${esc(tp.url)}" target="_blank" rel="noopener">Открыть пост со всеми комментариями ↗</a></div>`:''}`) +
