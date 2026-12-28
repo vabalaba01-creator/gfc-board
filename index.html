@@ -122,6 +122,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .pipe td:first-child{background:var(--card);border-right:1px solid var(--line);width:320px;min-width:320px}
 .pipe td.empty{background:var(--empty);color:var(--muted)}
 .pipe td.cur{box-shadow:inset 0 -2px 0 var(--accent)}
+.rowlink{border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.dlink{font-size:13px;flex:none}
 .idea-t{font-weight:500;font-size:13px;line-height:1.35;margin:6px 0 4px}
 .clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .thumb{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;margin-bottom:6px;background:var(--accent-soft)}
@@ -457,7 +458,7 @@ html:not([lang=en]) .en-only{display:none!important}
 <div class="scrim" id="scrim"></div>
 <div class="lb" id="lb"><button class="x" id="lbX" aria-label="Закрыть">×</button><div id="lbBody"></div></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
-  <div class="d-head"><h3 id="dTitle"></h3><button class="x" id="dClose" aria-label="Закрыть">×</button></div>
+  <div class="d-head"><h3 id="dTitle"></h3><button class="btn dlink" id="dLink" hidden>🔗 Скопировать ссылку</button><button class="x" id="dClose" aria-label="Закрыть">×</button></div>
   <div class="d-body" id="dBody"></div>
 </aside>
 
@@ -479,7 +480,7 @@ html:not([lang=en]) .en-only{display:none!important}
   <div class="gerr" id="gErr"></div><button class="btn primary" type="submit">Войти</button>
 </form></div>
 
-<script src="i18n/en.js?v=3"></script>
+<script src="i18n/en.js?v=4"></script>
 <script src="i18n/i18n.js?v=2"></script>
 <script>
 /* ===== Настройки ===== */
@@ -547,7 +548,7 @@ async function load(){
     const j = await api({action:'list'});
     items = prep(j.items); SHEET_URL = j.sheetUrl || ''; USAGE = j.usage || {}; await loadPosts();
     if (VIEW === 'tasks') await loadTasks();
-    render();
+    render(); if (!$('#drawer').classList.contains('on')) openLinked();
   } catch(e){
     if (/пароль/.test(e.message)) askPass(true);
     else $('#main').innerHTML = '<div class="loading" style="color:var(--warn)">Не удалось загрузить: '+esc(e.message)+'</div>';
@@ -591,7 +592,7 @@ async function tryPass(){
   PASS = $('#gPass').value.trim();
   try { const j = await api({action:'list'}); items = prep(j.items); SHEET_URL = j.sheetUrl||''; USAGE = j.usage || {}; await loadPosts();
         try { localStorage.setItem('gfc-pass', PASS); } catch(e){}
-        $('#gate').classList.remove('on'); I18N.ready(); if (VIEW === 'tasks') await loadTasks(); render(); }
+        $('#gate').classList.remove('on'); I18N.ready(); if (VIEW === 'tasks') await loadTasks(); render(); openLinked(); }
   catch(e){ askPass(true); }
 }
 
@@ -667,9 +668,23 @@ async function loadTasks(){
   try { const j = await api({action:'listTasks'}); tasks = j.tasks || []; }
   catch(e){ if (/пароль/.test(e.message)) { askPass(true); return; } toast('Задачи не загрузились: '+e.message); tasks = tasks || []; }
 }
+const viewHash = v => v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : v === 'yap' ? '#яппинг' : v === 'authors' ? '#авторы' : v === 'refs' ? '#референсы' : v === 'formats' ? '#форматы' : v === 'materials' ? '#материалы' : location.pathname + location.search;
+// Ссылка на карточку (28.12): …/gfc-board/#card=<ключ>. Открытая по ссылке карточка показывает готовый пост сразу сверху
+const cardHash = () => { const m = location.hash.match(/^#card=(.+)$/); return m ? decodeURIComponent(m[1]) : ''; };
+const cardLink = key => location.origin + location.pathname + '#card=' + encodeURIComponent(key);
+let LINKED = cardHash();
+function openLinked(){
+  const key = cardHash(); if (!key) return; LINKED = key;
+  if (items.some(i => i.key === key)) openCard(key); else { toast('Карточка по этой ссылке не найдена'); history.replaceState(null, '', viewHash(VIEW)); }
+}
+async function copyCardLink(key){
+  try { await navigator.clipboard.writeText(cardLink(key)); toast('Ссылка на карточку скопирована'); }
+  catch(e){ toast(cardLink(key)); }
+}
+addEventListener('hashchange', () => { if (cardHash() && items.length) openLinked(); });
 function setView(v){
   VIEW = v; try { localStorage.setItem('gfc-view', v); } catch(e){}
-  history.replaceState(null, '', v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : v === 'yap' ? '#яппинг' : v === 'authors' ? '#авторы' : v === 'refs' ? '#референсы' : v === 'formats' ? '#форматы' : v === 'materials' ? '#материалы' : location.pathname + location.search);
+  history.replaceState(null, '', viewHash(v));
   if (v === 'tasks' && tasks === null) { $('#main').innerHTML = '<div class="loading">Загрузка задач…</div>'; loadTasks().then(render); }
   render();
 }
@@ -726,6 +741,7 @@ async function setTaskStatus(t, st){
   catch(e){ t.status = prev; render(); toast('Ошибка: '+e.message); }
 }
 function openTask(id){
+  $('#dLink').hidden = true;
   const t = id ? tasks.find(x => x.id === id) : {id:'', title:'', who: whoFilter || '', status:'todo', block:'', due:'', note:'', src:'', order: String(Date.now())};
   if (!t) return;
   $('#dTitle').removeAttribute('data-no-i18n'); $('#dTitle').textContent = id ? 'Задача' : 'Новая задача';
@@ -818,7 +834,7 @@ function renderPipe(){
     const nx = STAGES[k(it)].next;
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
       <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${brandBadge(it)}${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
-          <div class="idea-t"${tp ? '' : titleAttr(it)}>${esc(tp ? tp.text.slice(0, 120) : it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''}</div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
+          <div class="idea-t"${tp ? '' : titleAttr(it)}>${esc(tp ? tp.text.slice(0, 120) : it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''} · <button class="rowlink" data-link="${it.key}" title="Скопировать ссылку на эту карточку">🔗 ссылка</button></div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0) + ' refcell')}
       ${cell(tr, cls(it.transcript, 0))}
       ${cell(sc, cls(it.script, 1))}
@@ -832,6 +848,7 @@ function renderPipe(){
     <th>3 · Сценарий<small>переписан под Дарью</small></th><th>4 · Исходник<small>съёмка</small></th><th>5 · Готовый ролик<small>на Диске</small></th><th>6 · Выложено<small>и метрики</small></th></tr></thead>
     <tbody>${rows || '<tr><td colspan="7" class="empty">Ничего не найдено</td></tr>'}</tbody></table></div>`;
   $('#main').querySelectorAll('tbody tr[data-key]').forEach(tr => tr.onclick = () => openCard(tr.dataset.key));
+  $('#main').querySelectorAll('.rowlink').forEach(b => b.onclick = e => { e.stopPropagation(); copyCardLink(b.dataset.link); });
   $('#main').querySelectorAll('.nextbtn[data-next]').forEach(b => b.onclick = e => { e.stopPropagation(); goNext(b.dataset.next, b); });
   $('#main').querySelectorAll('.nextbtn[data-back]').forEach(b => b.onclick = e => { e.stopPropagation(); goBack(b.dataset.back); });
 }
@@ -839,6 +856,7 @@ function renderPipe(){
 /* ===== Карточка: весь путь одной идеи ===== */
 function openCard(key){
   const it = items.find(i => i.key === key); if (!it) return;
+  if (cardHash() !== key) { LINKED = ''; } history.replaceState(null, '', '#card=' + encodeURIComponent(key)); $('#dLink').hidden = false; $('#dLink').onclick = () => copyCardLink(key);
   $('#dTitle').toggleAttribute('data-no-i18n', !!titleAttr(it)); $('#dTitle').textContent = it.title;
   const cur = SI[it.stage];
   const steps = STAGES.map((s,i)=>`<button class="step ${i<cur?'done':i===cur?'cur':''}" data-stage="${s.id}">${s.name}</button>`).join('');
@@ -846,6 +864,8 @@ function openCard(key){
   const txt = (s, attr='') => s ? `<div class="txt"${attr}>${esc(s)}</div>` : '<div class="muted">—</div>';
   const nx = STAGES[cur].next;
   let html = `<div class="stepper">${steps}</div>${nx && !it.defect?`<div style="margin:10px 0"><button class="nextbtn big" id="dNext">${nx}</button></div>`:''}${it.defect?'<div class="defect" style="margin:6px 0">⚠️ Брак — переснять, не выкладывать (см. заметки к съёмке)</div>':''}<div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
+  const five = sec(5, 'Готовый ролик', ((POSTS[it.key]||[]).length ? igPost(it.key) : '') + (it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : ((POSTS[it.key]||[]).length ? '' : '<div class="muted">Пока нет</div>')));
+  const top5 = LINKED === key && (POSTS[key]||[]).length > 0; if (top5) html += five;
   html += sec(1, 'Референс', refMetrics(it) +
     (it.url?`<div class="links"><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a></div>`:'<div class="muted">Нет ссылки на референс</div>') +
     (it.who?`<div class="muted">Прислал(а): ${esc(it.who)}${it.date?' · '+esc(it.date):''}</div>`:'') +
@@ -872,7 +892,7 @@ function openCard(key){
   if (it.remarks) html += sec('', 'Заметки к съёмке', txt(it.remarks));
   html += sec(4, 'Исходник', `<input id="edSource" placeholder="Ссылка на исходник на Диске" value="${esc(it.source||'')}">${it.source?`<div style="margin-top:6px"><a href="${esc(it.source)}" target="_blank" rel="noopener">Открыть исходник ↗</a></div>`:''}`);
   html += `<div class="save"><button class="btn primary" id="saveCard">Сохранить</button></div>`;
-  html += sec(5, 'Готовый ролик', ((POSTS[it.key]||[]).length ? igPost(it.key) : '') + (it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : ((POSTS[it.key]||[]).length ? '' : '<div class="muted">Пока нет</div>')));
+  if (!top5) html += five;
   const m = [['views','просмотры'],['likes','лайки'],['comments','комменты'],['shares','репосты']]
     .map(([k,l])=>`<div class="metric"><b>${it[k]!=null?fmt(it[k]):'—'}</b><span>${l}</span></div>`).join('');
   html += sec(6, 'Выложено', (it.postedUrl?`<div class="links" style="margin-bottom:10px"><a href="${esc(it.postedUrl)}" target="_blank" rel="noopener">Открыть рилс ↗</a></div>`:'') +
@@ -910,7 +930,7 @@ function openCard(key){
   };
   $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').setAttribute('aria-hidden','false');
 }
-function closeAll(){ ['#drawer','#scrim','#modal'].forEach(s=>$(s).classList.remove('on')); $('#drawer').setAttribute('aria-hidden','true'); }
+function closeAll(){ if (cardHash()) history.replaceState(null, '', viewHash(VIEW)); LINKED = ''; ['#drawer','#scrim','#modal'].forEach(s=>$(s).classList.remove('on')); $('#drawer').setAttribute('aria-hidden','true'); }
 
 // Подтверждение вторым нажатием на ту же кнопку: системный confirm() во встроенном браузере приложения сразу отвечает «Отмена»
 function goNext(key, btn){
