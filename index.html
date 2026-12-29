@@ -1298,12 +1298,11 @@ const MATERIALS = [
   {g:'12 материалов к челленджу', key:'CONFIDENCE', n:"The Confidence Evidence Book", f:'11_Confidence_Evidence'},
   {g:'12 материалов к челленджу', key:'PROMISE', n:"Small Promises, Stronger Self-Trust", f:'12_Small_Promises'},
 ];
-const LEAD = 'https://globalfemaleclub.github.io/';   // публичная страница гайдов (28.12), сборка — «лид-магниты/build.py»; адрес гайда = кодовое слово
+const LEAD = 'https://globalfemaleclub.github.io/';   // 29.12: общей страницы больше нет, ссылка гайда сразу открывает PDF; сборка — «лид-магниты/build.py»; адрес гайда = кодовое слово
 const leadLink = u => `<a class="mlink" href="${u}" target="_blank" rel="noopener" data-no-i18n>${u.replace('https://','').replace('/','/<wbr>')}</a><button class="btn mcopy" data-copy="${u}">Скопировать ссылку</button>`;
 function renderMaterials(){
   const list = MATERIALS.filter(m => !query || I18N.hay([m.g, m.n, m.key]).toLowerCase().includes(query));
-  $('#materialsView').innerHTML = `<p class="muted" style="max-width:760px;margin:14px 0 4px">Готовые файлы GFC: открыть или скачать.</p>
-    <div class="topic mall"><div class="tt">Общая страница со всеми гайдами</div><div class="td">Ссылка для шапки профиля и закреплённого поста. Для бота берите ссылку под нужным гайдом.</div>${leadLink(LEAD)}</div>` +
+  $('#materialsView').innerHTML = `<p class="muted" style="max-width:760px;margin:14px 0 4px">Готовые файлы GFC: открыть или скачать.</p>` +
     (list.length ? [...new Set(list.map(m => m.g))].map(g => `<section class="tsec"><h2>${esc(g)}</h2><div class="mgrid">${list.filter(m => m.g === g).map(m => `<div class="topic mat">
       <a href="materials/${m.f}.pdf" target="_blank" rel="noopener"><img src="materials/covers/${m.f}.jpg" width="600" height="849" loading="lazy" alt="${esc(m.n)}"></a>
       <div class="tt" data-no-i18n>${esc(m.n)}</div><div class="td"><span>Слово в комментарии:</span> <b data-no-i18n>${esc(m.key)}</b></div>
