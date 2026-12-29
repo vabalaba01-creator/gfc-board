@@ -266,6 +266,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .mbot{font-size:12px;color:var(--muted);margin:2px 0 10px}.mlink{display:block;font-size:12.5px;color:var(--ink);overflow-wrap:anywhere;margin:3px 0 8px}.mcopy{width:100%;white-space:normal;color:var(--ink)}
 .mall{max-width:760px;margin:12px 0 4px}.mall .mlink{font-size:14px}.mall .mcopy{width:auto;align-self:flex-start}
 @media (max-width:640px){.mgrid{grid-template-columns:1fr 1fr;gap:10px}}
+.cintro{max-width:760px;margin:14px 0 4px}.cphr{columns:2;column-gap:10px}.cphr .topic{break-inside:avoid;margin:0 0 10px}.cphr h3{margin:0;font:600 14px/1.3 Sora;letter-spacing:0;text-transform:none;color:var(--ink)}
+.cphr ul{list-style:none;margin:0;padding:0}.cphr li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}.cphr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ccopy{flex:none;color:var(--ink)}.cgrid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}.cgrid .td{font-size:13.5px;line-height:1.55}.cgrid summary{cursor:pointer;font-size:12.5px;color:var(--muted)}.cgrid details .td{margin-top:6px;color:var(--muted)}
+@media (max-width:820px){.cphr{columns:1}.cgrid{grid-template-columns:1fr}}
 .topics .empty{color:var(--muted);padding:30px 0}
 .topic.thread.top{border-color:var(--accent)}.yapmini{margin-top:6px;font-size:11.5px;color:var(--accent)}details.yap{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}details.yap summary{cursor:pointer;font-weight:500;font-size:13px}details.yap textarea{margin-top:8px;min-height:120px}.filt.act{font-size:11px;padding:4px 9px}.filt.act:disabled{opacity:.6;cursor:default}.filt.ru{color:var(--accent);border-color:var(--accent)}.filt.ru.on{background:var(--accent);color:#fff}.topic .tt a{color:inherit;text-decoration:none}.answers{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}.answers li{margin:3px 0}.shots summary{cursor:pointer;font-size:12px;color:var(--muted)}.shotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.shotgrid img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
 .cml{margin:0;padding-left:18px;font-size:12.5px;line-height:1.45}.cml li{margin:3px 0}.cml.big{font-size:13.5px;line-height:1.5}.cml.big li{margin:8px 0}
@@ -437,7 +441,7 @@ html:not([lang=en]) .en-only{display:none!important}
   <h1>Контент-доска <small>Global Female Club</small></h1>
   <button class="btn" id="langBtn" data-no-i18n>English</button>
   <div class="tools">
-    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button><button data-v="tweets">Твиты</button><button data-v="yap">Яппинг</button><button data-v="authors">Авторы</button><button data-v="formats">Форматы видео</button><button data-v="refs">Референсы</button><button data-v="materials">Материалы</button></div>
+    <div class="seg views" id="views"><button data-v="pipe">Идеи рилсов</button><button data-v="tasks">Задачи</button><button data-v="topics">Темы</button><button data-v="tweets">Твиты</button><button data-v="yap">Яппинг</button><button data-v="captions">Подписи</button><button data-v="authors">Авторы</button><button data-v="formats">Форматы видео</button><button data-v="refs">Референсы</button><button data-v="materials">Материалы</button></div>
     <input class="search" id="q" placeholder="Поиск…" autocomplete="off">
     <button class="btn" id="reload" title="Обновить">↻</button>
     <button class="btn primary" id="addBtn">+ Идея</button>
@@ -453,6 +457,7 @@ html:not([lang=en]) .en-only{display:none!important}
 <div class="topics" id="refsView" hidden></div>
 <div class="topics" id="formatsView" hidden></div>
 <div class="topics" id="materialsView" hidden></div>
+<div class="topics" id="captionsView" hidden></div>
 <div class="lb flb" id="fmtLb" role="dialog" aria-modal="true" aria-label="Пример ролика"><button class="x" id="fmtX" aria-label="Закрыть">×</button><button class="fnav prev" id="fmtPrev" aria-label="Предыдущий пример">‹</button><div class="fwrap"><video id="fmtVid" controls playsinline preload="metadata"></video><div class="fcap" id="fmtCap"></div></div><button class="fnav next" id="fmtNext" aria-label="Следующий пример">›</button></div>
 
 <div class="scrim" id="scrim"></div>
@@ -480,7 +485,7 @@ html:not([lang=en]) .en-only{display:none!important}
   <div class="gerr" id="gErr"></div><button class="btn primary" type="submit">Войти</button>
 </form></div>
 
-<script src="i18n/en.js?v=4"></script>
+<script src="i18n/en.js?v=5"></script>
 <script src="i18n/i18n.js?v=2"></script>
 <script>
 /* ===== Настройки ===== */
@@ -644,7 +649,7 @@ function renderUsage(){
 function render(){
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === VIEW));
   { const on = $('#views button.on'), sv = $('#views'); if (on && sv.scrollWidth > sv.clientWidth) sv.scrollLeft = on.offsetLeft - (sv.clientWidth - on.offsetWidth) / 2; }   // телефон: активная вкладка видна
-  applyTopicsView(); if (VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors' || VIEW === 'refs' || VIEW === 'formats' || VIEW === 'materials') return;
+  applyTopicsView(); if (VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors' || VIEW === 'refs' || VIEW === 'formats' || VIEW === 'materials' || VIEW === 'captions') return;
   $('#addBtn').textContent = VIEW === 'tasks' ? '+ Задача' : '+ Идея';
   if (VIEW === 'tasks') { $('#usage').innerHTML = ''; renderTasksBar(); renderTasks(); return; }
   renderBar(); renderUsage();
@@ -653,7 +658,7 @@ function render(){
 
 /* ===== Задачи команды: канбан. Хранятся в листе «Задачи» той же таблицы ===== */
 let VIEW = 'pipe', tasks = null, whoFilter = '';
-try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : /^#(твиты|tweets)$/i.test(decodeURIComponent(location.hash)) ? 'tweets' : /^#(яппинг|yap)$/i.test(decodeURIComponent(location.hash)) ? 'yap' : /^#(авторы|authors)$/i.test(decodeURIComponent(location.hash)) ? 'authors' : /^#(референсы|refs)$/i.test(decodeURIComponent(location.hash)) ? 'refs' : /^#(форматы|formats)$/i.test(decodeURIComponent(location.hash)) ? 'formats' : /^#(материалы|materials)$/i.test(decodeURIComponent(location.hash)) ? 'materials' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
+try { VIEW = location.hash === '#tasks' ? 'tasks' : /^#(темы|topics)$/i.test(decodeURIComponent(location.hash)) ? 'topics' : /^#(твиты|tweets)$/i.test(decodeURIComponent(location.hash)) ? 'tweets' : /^#(яппинг|yap)$/i.test(decodeURIComponent(location.hash)) ? 'yap' : /^#(авторы|authors)$/i.test(decodeURIComponent(location.hash)) ? 'authors' : /^#(референсы|refs)$/i.test(decodeURIComponent(location.hash)) ? 'refs' : /^#(форматы|formats)$/i.test(decodeURIComponent(location.hash)) ? 'formats' : /^#(материалы|materials)$/i.test(decodeURIComponent(location.hash)) ? 'materials' : /^#(подписи|captions)$/i.test(decodeURIComponent(location.hash)) ? 'captions' : (localStorage.getItem('gfc-view') || 'pipe'); } catch(e){}
 const PEOPLE = [{n:'Дарья', c:'#6F93BE'}, {n:'Диана', c:'#5F8F4E'}, {n:'Аня', c:'#C78A00'}, {n:'Все', c:'#9a6b4f'}];
 const TSTATUS = [{id:'todo', name:'Не начато', c:'#C9BBA8'}, {id:'doing', name:'В работе', c:'#D2A867'}, {id:'done', name:'Готово', c:'#7FA86E'}];
 const BLOCKS = ['Решения и стратегия', 'Воронка и челлендж', 'Контент Дарьи', 'Аккаунт GFC', 'Организация'];
@@ -668,7 +673,7 @@ async function loadTasks(){
   try { const j = await api({action:'listTasks'}); tasks = j.tasks || []; }
   catch(e){ if (/пароль/.test(e.message)) { askPass(true); return; } toast('Задачи не загрузились: '+e.message); tasks = tasks || []; }
 }
-const viewHash = v => v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : v === 'yap' ? '#яппинг' : v === 'authors' ? '#авторы' : v === 'refs' ? '#референсы' : v === 'formats' ? '#форматы' : v === 'materials' ? '#материалы' : location.pathname + location.search;
+const viewHash = v => v === 'tasks' ? '#tasks' : v === 'topics' ? '#темы' : v === 'tweets' ? '#твиты' : v === 'yap' ? '#яппинг' : v === 'authors' ? '#авторы' : v === 'refs' ? '#референсы' : v === 'formats' ? '#форматы' : v === 'materials' ? '#материалы' : v === 'captions' ? '#подписи' : location.pathname + location.search;
 // Ссылка на карточку (28.12): …/gfc-board/#card=<ключ>. Открытая по ссылке карточка показывает готовый пост сразу сверху
 const cardHash = () => { const m = location.hash.match(/^#card=(.+)$/); return m ? decodeURIComponent(m[1]) : ''; };
 const cardLink = key => location.origin + location.pathname + '#card=' + encodeURIComponent(key);
@@ -1233,12 +1238,12 @@ function renderTopics(){
 }
 // Вкладка «Темы»: прячем доску/задачи, показываем список; поиск сверху фильтрует темы
 function applyTopicsView(){
-  const on = VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors' || VIEW === 'refs' || VIEW === 'formats' || VIEW === 'materials';
+  const on = VIEW === 'topics' || VIEW === 'tweets' || VIEW === 'yap' || VIEW === 'authors' || VIEW === 'refs' || VIEW === 'formats' || VIEW === 'materials' || VIEW === 'captions';
   ['#bar','#usage','#main'].forEach(sel => $(sel).hidden = on);
-  $('#topicsView').hidden = VIEW !== 'topics'; $('#tweetsView').hidden = VIEW !== 'tweets'; $('#yapView').hidden = VIEW !== 'yap'; $('#authorsView').hidden = VIEW !== 'authors'; $('#refsView').hidden = VIEW !== 'refs'; $('#formatsView').hidden = VIEW !== 'formats'; $('#materialsView').hidden = VIEW !== 'materials';
+  $('#topicsView').hidden = VIEW !== 'topics'; $('#tweetsView').hidden = VIEW !== 'tweets'; $('#yapView').hidden = VIEW !== 'yap'; $('#authorsView').hidden = VIEW !== 'authors'; $('#refsView').hidden = VIEW !== 'refs'; $('#formatsView').hidden = VIEW !== 'formats'; $('#materialsView').hidden = VIEW !== 'materials'; $('#captionsView').hidden = VIEW !== 'captions';
   $('#addBtn').hidden = on; $('#reload').hidden = on;
-  $('#q').placeholder = VIEW === 'topics' ? 'Поиск по темам…' : VIEW === 'tweets' ? 'Поиск по веткам…' : VIEW === 'yap' ? 'Поиск по схеме и хукам…' : VIEW === 'authors' ? 'Поиск по авторам…' : VIEW === 'refs' ? 'Поиск: место, действие, @автор…' : VIEW === 'formats' ? 'Поиск по форматам…' : VIEW === 'materials' ? 'Поиск по материалам…' : 'Поиск…';
-  if (VIEW === 'topics') renderTopics(); if (VIEW === 'tweets') renderTweetsView(); if (VIEW === 'yap') renderYap(); if (VIEW === 'authors') renderAuthors(); if (VIEW === 'refs') renderRefs(); if (VIEW === 'formats') renderFormats(); if (VIEW === 'materials') renderMaterials();
+  $('#q').placeholder = VIEW === 'topics' ? 'Поиск по темам…' : VIEW === 'tweets' ? 'Поиск по веткам…' : VIEW === 'yap' ? 'Поиск по схеме и хукам…' : VIEW === 'authors' ? 'Поиск по авторам…' : VIEW === 'refs' ? 'Поиск: место, действие, @автор…' : VIEW === 'formats' ? 'Поиск по форматам…' : VIEW === 'materials' ? 'Поиск по материалам…' : VIEW === 'captions' ? 'Поиск по подписям…' : 'Поиск…';
+  if (VIEW === 'topics') renderTopics(); if (VIEW === 'tweets') renderTweetsView(); if (VIEW === 'yap') renderYap(); if (VIEW === 'authors') renderAuthors(); if (VIEW === 'refs') renderRefs(); if (VIEW === 'formats') renderFormats(); if (VIEW === 'materials') renderMaterials(); if (VIEW === 'captions') renderCaptions();
 }
 
 /* ===== Вкладка «Форматы видео»: копия доски «Смысловые и визуальные форматы видео» @newgulin (Holst, 15.11.2026).
@@ -1312,6 +1317,30 @@ function renderMaterials(){
   $('#materialsView').querySelectorAll('.mcopy').forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); toast('Скопировано: ' + b.dataset.copy.replace('https://','')); }
     catch(e){ toast(b.dataset.copy); }
+  });
+}
+
+/* ===== Вкладка «Подписи» (29.12): подписи Дарьи дословно, на них ориентируемся, когда пишем новые.
+   Данные — captions/index.json, собирает «инста/правки Дарьи 29.12/скрипты/podpisi_sajt.py»; после пересборки поднять ?v= ===== */
+let CAPS = null, capsLoading = false;
+function renderCaptions(){
+  const box = $('#captionsView');
+  if (!CAPS) { box.innerHTML = '<div class="loading">Загрузка подписей…</div>';
+    if (!capsLoading) { capsLoading = true; fetch('captions/index.json?v=1').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { CAPS = j; if (VIEW === 'captions') renderCaptions(); })
+      .catch(() => { box.innerHTML = '<div class="empty">Подписи не загрузились, обновите страницу</div>'; }).finally(() => { capsLoading = false; }); }
+    return; }
+  const hit = (...t) => !query || query.split(/\s+/).every(w => I18N.hay(t).toLowerCase().includes(w));
+  const texts = [], copy = t => `<button class="btn ccopy" data-c="${texts.push(t) - 1}">Скопировать</button>`;
+  const ph = CAPS.phrases.map(p => ({g:p.g, l:p.l.filter(x => hit(p.g, x.en, x.ru))})).filter(p => p.l.length);
+  const cards = CAPS.cards.filter(c => hit(c.g, c.t, c.en, c.ru)), groups = [...new Set(cards.map(c => c.g))];
+  box.innerHTML = `<p class="muted cintro">Подписи, которые написала Дарья, слово в слово. На них ориентируемся, когда пишем новые: первая строка сразу про неё, без вступлений, потом узнавание, потом клуб и призыв.</p>` +
+    (ph.length ? `<section class="tsec"><h2>Фразы Дарьи<small>можно брать в новые подписи</small></h2><div class="cphr">${ph.map(p => `<div class="topic"><h3>${esc(p.g)}</h3><ul>${p.l.map(x => `<li><div><span data-no-i18n>${esc(x.en)}</span><small class="ru-only">${esc(x.ru)}</small></div>${copy(x.en)}</li>`).join('')}</ul></div>`).join('')}</div></section>` : '') +
+    groups.map(g => { const l = cards.filter(c => c.g === g); return `<section class="tsec"><h2>${esc(g)}<small>${l.length}</small></h2><div class="tgrid cgrid">${l.map(c => `<div class="topic"><div class="tt" data-no-i18n>${esc(c.t)}</div>
+      <div class="td" data-no-i18n>${esc(c.en)}</div>${c.ru ? `<details class="ru-only"${query ? ' open' : ''}><summary>Перевод</summary><div class="td">${esc(c.ru)}</div></details>` : ''}
+      <div class="tm">${copy(c.en)}<a class="src" href="#card=${encodeURIComponent(c.key)}">Открыть пост</a></div></div>`).join('')}</div></section>`; }).join('') +
+    (ph.length || cards.length ? '' : '<div class="empty">Ничего не нашлось</div>');
+  box.querySelectorAll('.ccopy').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(texts[b.dataset.c]); toast('Скопировано'); } catch(e){ toast('Не получилось скопировать, выделите текст'); }
   });
 }
 

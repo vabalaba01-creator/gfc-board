@@ -1,0 +1,362 @@
+{
+ "phrases": [
+  {
+   "g": "Первая строка: сразу про неё",
+   "l": [
+    {
+     "en": "You brought the results. They asked about your bills.",
+     "ru": "Ты принесла результат. Тебя спросили про твои счета."
+    },
+    {
+     "en": "You were making a point. Now you’re defending your tone.",
+     "ru": "Ты доказывала мысль. Теперь ты оправдываешься за тон."
+    },
+    {
+     "en": "Notice how fast “I want more” turns into an apology.",
+     "ru": "Заметь, как быстро «я хочу большего» превращается в извинение."
+    },
+    {
+     "en": "Nobody has broken more promises to you than you have.",
+     "ru": "Никто не нарушал данных тебе обещаний чаще, чем ты сама."
+    },
+    {
+     "en": "You’re not lazy. You’re empty.",
+     "ru": "Ты не ленивая. Ты опустошена."
+    },
+    {
+     "en": "You’re behind because your week belongs to everyone else.",
+     "ru": "Ты не успеваешь, потому что твоя неделя принадлежит всем остальным."
+    },
+    {
+     "en": "Every time you say yes to something you don’t want, you say no to something you do.",
+     "ru": "Каждый раз, соглашаясь на то, чего не хочешь, ты отказываешься от того, чего хочешь."
+    },
+    {
+     "en": "The hardest situations to leave are the ones that are fine.",
+     "ru": "Труднее всего уходить оттуда, где всё нормально."
+    },
+    {
+     "en": "If someone followed you for a week, what would they say you value?",
+     "ru": "Если бы кто-то неделю ходил за тобой, что бы он назвал твоими ценностями?"
+    },
+    {
+     "en": "You remember every mistake in high definition and almost none of your wins.",
+     "ru": "Каждую ошибку ты помнишь в высоком качестве, а побед почти не помнишь."
+    }
+   ]
+  },
+  {
+   "g": "Первая строка научного поста",
+   "l": [
+    {
+     "en": "Willpower was never the problem.",
+     "ru": "Дело никогда не было в силе воли."
+    },
+    {
+     "en": "Your memory isn’t neutral.",
+     "ru": "Твоя память не беспристрастна."
+    },
+    {
+     "en": "Your full calendar is predictable.",
+     "ru": "Твой забитый календарь предсказуем."
+    },
+    {
+     "en": "Your doubt may be more reliable than your comfort.",
+     "ru": "Твоему сомнению, возможно, стоит верить больше, чем твоему комфорту."
+    },
+    {
+     "en": "Your head is full because your brain refuses to drop anything unfinished.",
+     "ru": "Голова забита, потому что мозг отказывается отпускать незаконченное."
+    },
+    {
+     "en": "Being tired in the evening says nothing about your character.",
+     "ru": "Усталость вечером ничего не говорит о твоём характере."
+    }
+   ]
+  },
+  {
+   "g": "Фразы, которые попадают в чувство",
+   "l": [
+    {
+     "en": "That doubt is a memory.",
+     "ru": "Это сомнение и есть память."
+    },
+    {
+     "en": "Nobody rejected you. You did it first.",
+     "ru": "Тебе никто не отказал. Ты сделала это первой."
+    },
+    {
+     "en": "It looks like generosity. It feels like disappearing from your own calendar.",
+     "ru": "Со стороны это щедрость. Изнутри ты исчезаешь из собственного календаря."
+    },
+    {
+     "en": "Do that for a year and it stops being a busy season. It becomes how you live.",
+     "ru": "Год в таком режиме, и это уже не загруженный период. Это твоя жизнь."
+    },
+    {
+     "en": "And the gap between the life you have and the life you want gets harder to look at.",
+     "ru": "И на разрыв между жизнью, которая есть, и жизнью, которую хочешь, смотреть всё труднее."
+    },
+    {
+     "en": "A closed door only leads somewhere if you keep walking.",
+     "ru": "Закрытая дверь ведёт куда-то, только если идти дальше."
+    },
+    {
+     "en": "You can be busy, successful and surrounded by people, and still have no table where you truly belong.",
+     "ru": "Можно быть занятой, успешной, среди людей, и всё равно не иметь стола, за которым ты своя."
+    }
+   ]
+  },
+  {
+   "g": "О клубе",
+   "l": [
+    {
+     "en": "Welcome to the Global Female Club: a space and a community for ambitious women who want more from life and refuse to settle.",
+     "ru": "Добро пожаловать в Global Female Club: пространство и сообщество для амбициозных женщин, которые хотят от жизни большего и не соглашаются на меньшее."
+    }
+   ]
+  },
+  {
+   "g": "О челлендже",
+   "l": [
+    {
+     "en": "On January 16, we kick off the New Me Challenge: we set our goals for 2027 together, pursue them with accountability partners, and start before we feel ready.",
+     "ru": "16 января стартует New Me Challenge: вместе ставим цели на 2027 год, идём к ним с accountability-партнёрами и начинаем раньше, чем почувствуем себя готовыми."
+    },
+    {
+     "en": "we set our goals for 2027 together, you get an accountability partner, and you start the year among women who show up for each other.",
+     "ru": "вместе ставим цели на 2027 год, у тебя появляется accountability-партнёр, и ты начинаешь год среди женщин, которые друг за друга."
+    },
+    {
+     "en": "we set our goals for 2027 together, whether that’s the raise, the new role or the exit, and pursue them with accountability partners.",
+     "ru": "вместе ставим цели на 2027 год, будь то повышение, новая роль или уход, и идём к ним с accountability-партнёрами."
+    },
+    {
+     "en": "we say our goals for 2027 out loud, set them together, and pursue them with accountability partners who ask about your plan.",
+     "ru": "произносим цели на 2027 год вслух, ставим их вместе и идём к ним с accountability-партнёрами, которые спросят про твой план."
+    },
+    {
+     "en": "P.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.",
+     "ru": "P.S. 16 января стартует New Me Challenge: цели на 2027 год, которые ставим вместе и к которым идём с accountability-партнёрами."
+    }
+   ]
+  },
+  {
+   "g": "Призыв и последняя строка",
+   "l": [
+    {
+     "en": "Want in? Comment “2027” and we’ll send you the details.",
+     "ru": "Хочешь с нами? Напиши в комментариях «2027», и мы пришлём подробности."
+    },
+    {
+     "en": "No permission needed. Comment “2027” and we’ll send you the details.",
+     "ru": "Разрешение не нужно. Напиши в комментариях «2027», и мы пришлём подробности."
+    },
+    {
+     "en": "No explaining needed. Comment “2027” and we’ll send you the details.",
+     "ru": "Объяснять ничего не нужно. Напиши в комментариях «2027», и мы пришлём подробности."
+    },
+    {
+     "en": "Pull up a chair. Comment “2027” and we’ll send you the details.",
+     "ru": "Садись к нам за стол. Напиши в комментариях «2027», и мы пришлём подробности."
+    },
+    {
+     "en": "Ready to grow somewhere that sees it? Comment “2027” and we’ll send you the details.",
+     "ru": "Готова расти там, где это видят? Напиши в комментариях «2027», и мы пришлём подробности."
+    },
+    {
+     "en": "Comment “ENERGY” and we’ll send it to you.",
+     "ru": "Напиши в комментариях «ENERGY», и мы тебе его пришлём."
+    },
+    {
+     "en": "For women who don’t settle.",
+     "ru": "Для женщин, которые не соглашаются на меньшее."
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "g": "Обычный пост: боль, клуб, челлендж",
+   "t": "Why do you need the money",
+   "key": "idea261228-164925-58",
+   "en": "You brought the results. They asked about your bills.\n\nThat question stings because it shows your value was never the topic. And still you go back to your desk, deliver again and draft a better argument for next year, in a place that has already shown you its ceiling.\n\nWelcome to the Global Female Club: a space and a community for ambitious women who want more from life and refuse to settle.\n\nOn January 16, we kick off the New Me Challenge: we set our goals for 2027 together, whether that’s the raise, the new role or the exit, and pursue them with accountability partners.\n\nReady to grow somewhere that sees it? Comment “2027” and we’ll send you the details.",
+   "ru": "Ты принесла результаты. Тебя спросили про счета.\n\nЭтот вопрос задевает, потому что показывает: о твоей ценности речи и не было. А ты всё равно возвращаешься за стол, снова выкладываешься и готовишь аргументы получше на следующий год, там, где тебе уже показали потолок.\n\nДобро пожаловать в Global Female Club: пространство и сообщество для амбициозных женщин, которые хотят от жизни большего и не соглашаются на меньшее.\n\n16 января мы запускаем New Me Challenge: вместе ставим цели на 2027 год, будь то повышение, новая роль или уход, и идём к ним с accountability-партнёрами.\n\nГотова расти там, где это видят? Напиши «2027» в комментариях, и мы пришлём подробности."
+  },
+  {
+   "g": "Обычный пост: боль, клуб, челлендж",
+   "t": "Finish my sentence",
+   "key": "idea261228-164917-30",
+   "en": "You were making a point. Now you’re defending your tone.\n\nIt takes one “don’t get emotional” and the room is discussing your mood, not your idea. You leave the meeting replaying what you should have said, and next time you speak a little less.\n\nWelcome to the Global Female Club: a space and a community for ambitious women who want more from life and refuse to settle.\n\nOn January 16, we kick off the New Me Challenge: we set our goals for 2027 together, and you get an accountability partner who has your back and wants to hear the rest of your sentence.\n\nComment “2027” and we’ll send you the details.\n\nFor women who don’t settle.",
+   "ru": "Ты объясняла мысль. Теперь ты защищаешь свой тон.\n\nХватает одного «не надо эмоций», и все обсуждают твоё настроение, а не твою идею. Ты уходишь со встречи, прокручивая, что надо было ответить, и в следующий раз говоришь чуть меньше.\n\nДобро пожаловать в Global Female Club: пространство и сообщество для амбициозных женщин, которые хотят от жизни большего и не соглашаются на меньшее.\n\n16 января мы запускаем New Me Challenge: вместе ставим цели на 2027 год, и у тебя будет accountability-партнёр, которая прикроет спину и захочет дослушать твою фразу до конца.\n\nНапиши «2027» в комментариях, и мы пришлём подробности.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Обычный пост: боль, клуб, челлендж",
+   "t": "Polite about wanting more",
+   "key": "idea261228-164922-70",
+   "en": "Notice how fast “I want more” turns into an apology.\n\nYou say it once, carefully, and someone asks whether you’re not grateful. So you shrink the goal until it sounds harmless, and after a while you stop saying it at all, even to yourself.\n\nWelcome to the Global Female Club: a space and a community for ambitious women who want more from life and refuse to settle.\n\nOn January 16, we kick off the New Me Challenge: we say our goals for 2027 out loud, set them together, and pursue them with accountability partners who ask about your plan.\n\nNo explaining needed. Comment “2027” and we’ll send you the details.\n\nFor women who don’t settle.",
+   "ru": "Заметь, как быстро «я хочу большего» превращается в извинение.\n\nТы говоришь это один раз, осторожно, и кто-то спрашивает, разве ты не благодарна. Поэтому ты уменьшаешь цель, пока она не начинает звучать безобидно, а через какое-то время вообще перестаёшь это говорить, даже самой себе.\n\nДобро пожаловать в Global Female Club: пространство и сообщество для амбициозных женщин, которые хотят большего от жизни и отказываются соглашаться на меньшее.\n\n16 января мы запускаем New Me Challenge: мы произносим свои цели на 2027 год вслух, ставим их вместе и идём к ним с accountability-партнёрами, которые спрашивают о твоём плане.\n\nОбъяснять ничего не нужно. Напиши в комментариях «2027», и мы отправим тебе подробности.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Обычный пост: боль, клуб, челлендж",
+   "t": "The burnt toast theory",
+   "key": "idea261228-164929-73",
+   "en": "Think about the plans that fell apart this year.\n\nThe role that went to someone else. The launch you pushed three times. The goal you quietly stopped mentioning. Telling yourself it happened for a reason gets tiring when nothing better has taken its place yet.\n\nA closed door only leads somewhere if you keep walking. Welcome to the Global Female Club: a space and a community for ambitious women who want more from life and refuse to settle.\n\nOn January 16, we kick off the New Me Challenge: we set our goals for 2027 together, pursue them with accountability partners, and decide which room we walk into next.\n\nComment “2027” and we’ll send you the details.\n\nFor women who don’t settle.",
+   "ru": "Вспомни планы, которые развалились в этом году.\n\nДолжность, которая досталась другой. Запуск, который ты переносила три раза. Цель, о которой ты тихо перестала говорить. Повторять себе «это не случайно» утомляет, когда ничего лучше на это место пока не пришло.\n\nЗакрытая дверь куда-то ведёт, только если идти дальше. Добро пожаловать в Global Female Club: пространство и сообщество для амбициозных женщин, которые хотят от жизни большего и не соглашаются на меньшее.\n\n16 января мы запускаем New Me Challenge: вместе ставим цели на 2027 год, идём к ним с accountability-партнёрами и решаем, в какую комнату войдём следующей.\n\nНапиши «2027» в комментариях, и мы пришлём подробности.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Обычный пост: боль, клуб, челлендж",
+   "t": "The last New Year",
+   "key": "idea261228-164934-99",
+   "en": "Somewhere along the way, the full table stopped happening by itself.\n\nFriends moved, calendars filled up, and the people who knew your plans got fewer every year. You can be busy, successful and surrounded by people, and still have no table where you truly belong.\n\nWelcome to the Global Female Club: a space and a community for ambitious women who want more from life and refuse to settle.\n\nOn January 16, we kick off the New Me Challenge: we set our goals for 2027 together, you get an accountability partner, and you start the year among women who show up for each other.\n\nPull up a chair. Comment “2027” and we’ll send you the details.\n\nFor women who don’t settle.",
+   "ru": "В какой-то момент полный стол перестал собираться сам собой.\n\nДрузья разъехались, календари заполнились, а людей, которые знали твои планы, с каждым годом становилось всё меньше. Ты можешь быть занятой, успешной и окружённой людьми, и при этом всё равно не иметь стола, за которым ты по-настоящему своя.\n\nДобро пожаловать в Global Female Club: пространство и комьюнити для амбициозных женщин, которые хотят от жизни большего и не соглашаются на меньшее.\n\n16 января мы запускаем New Me Challenge: мы вместе ставим цели на 2027 год, ты получаешь accountability-партнёра и начинаешь год среди женщин, которые поддерживают друг друга.\n\nПрисаживайся. Напиши в комментариях «2027», и мы отправим тебе подробности.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Обычный пост: боль, клуб, челлендж",
+   "t": "Far less prepared than you",
+   "key": "idea261228-164940-10",
+   "en": "Every month you wait to feel ready, someone with half your preparation takes the step you keep postponing. And the gap between the life you have and the life you want gets harder to look at.\n\nWelcome to the Global Female Club: a space and a community for ambitious women who want more from life and refuse to settle.\n\nOn January 16, we kick off the New Me Challenge: we set our goals for 2027 together, pursue them with accountability partners, and start before we feel ready.\n\nNo permission needed. Comment “2027” and we’ll send you the details.\n\nFor women who don’t settle.",
+   "ru": "Каждый месяц, пока ты ждёшь, что почувствуешь себя готовой, кто-то с половиной твоей подготовки делает шаг, который ты откладываешь. И смотреть на разрыв между жизнью, которая есть, и жизнью, которую хочется, всё труднее.\n\nДобро пожаловать в Global Female Club: пространство и сообщество для амбициозных женщин, которые хотят от жизни большего и не соглашаются на меньшее.\n\n16 января мы запускаем New Me Challenge: вместе ставим цели на 2027 год, идём к ним с accountability-партнёрами и начинаем раньше, чем почувствуем себя готовыми.\n\nРазрешения не нужно. Напиши «2027» в комментариях, и мы пришлём подробности.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Обычный пост: боль, клуб, челлендж",
+   "t": "Women who talk about",
+   "key": "idea261228-164948-92",
+   "en": "Wish your circle talked about this too? Welcome to the Global Female Club.\n\nWe’re a space and a community for ambitious women who want more from life and refuse to settle.\n\nOn January 16, we kick off the New Me Challenge: we turn all the things you still want to do into goals for 2027, pursue them with accountability partners, and surround you with women who have exactly these conversations.\n\nWant in? Comment “2027” and we’ll send you the details.\n\nFor women who don’t settle.",
+   "ru": "Хочешь, чтобы в твоём кругу тоже об этом говорили? Добро пожаловать в Global Female Club.\n\nМы пространство и сообщество для амбициозных женщин, которые хотят от жизни большего и не соглашаются на меньшее.\n\n16 января мы запускаем New Me Challenge: превращаем всё, что ты ещё хочешь сделать, в цели на 2027 год, идём к ним с accountability-партнёрами и окружаем тебя женщинами, которые говорят именно об этом.\n\nХочешь с нами? Напиши «2027» в комментариях, и мы пришлём подробности.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "PROMISE",
+   "key": "idea261228-143037-31",
+   "en": "Nobody has broken more promises to you than you have.\n\nEvery “I’ll start tomorrow” that didn’t happen left a mark. Now you set a goal and doubt it in the same breath, because you’ve watched yourself not show up too many times. That doubt is a memory.\n\nYou don’t rebuild trust with a bigger goal. You rebuild it with one promise so small you can’t break it, and then you keep it.\n\nThis worksheet helps you choose that promise, tie it to a moment already in your day and plan a fallback for bad days.\n\nComment “PROMISE” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners. A promise is easier to keep when someone asks about it.\n\nFor women who don’t settle.",
+   "ru": "Никто не нарушил столько обещаний тебе, сколько ты сама.\n\nКаждое «начну завтра», которого не случилось, оставило след. Теперь ты ставишь цель и тут же в ней сомневаешься, потому что слишком много раз видела, как не приходишь сама к себе. Это сомнение и есть память.\n\nДоверие не вернуть целью побольше. Его возвращает одно обещание, такое маленькое, что его нельзя нарушить, и то, что ты его сдержишь.\n\nРабочий лист поможет выбрать это обещание, привязать его к моменту, который уже есть в твоём дне, и придумать запасной вариант на плохие дни.\n\nНапиши PROMISE в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами. Обещание легче сдержать, когда кто-то о нём спрашивает.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "CONFIDENCE",
+   "key": "idea261228-143033-11",
+   "en": "You remember every mistake in high definition and almost none of your wins.\n\nThat’s why one critical comment can undo a year of good work. The next time an opportunity comes up, you measure yourself against that one moment, decide you’re not ready and let it pass. Nobody rejected you. You did it first.\n\nThe Confidence Evidence Book gives your wins a place to live: one real example, what you actually did, and the skill you can use again.\n\nComment “CONFIDENCE” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners. It’s harder to forget what you can do when someone else has seen it.\n\nFor women who don’t settle.",
+   "ru": "Каждую ошибку ты помнишь в высоком разрешении, а своих побед почти не помнишь.\n\nПоэтому одно критическое замечание может перечеркнуть год хорошей работы. Появляется новая возможность, ты меряешь себя по тому одному моменту, решаешь, что не готова, и пропускаешь её. Тебе никто не отказал. Ты сделала это первой.\n\n«Книга доказательств уверенности» даёт твоим победам место: один реальный пример, что именно ты сделала и какой навык можно использовать снова.\n\nНапиши CONFIDENCE в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами. Труднее забыть, на что ты способна, когда это видел кто-то ещё.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "RESET",
+   "key": "idea261228-143030-10",
+   "en": "You’re behind because your week belongs to everyone else.\n\nYou answer, fix, deliver and show up all week, and the one thing that would change your own life gets moved to next week again. Do that for a year and it stops being a busy season. It becomes how you live.\n\nThe Sunday Reset Ritual takes ten minutes: one lesson from last week, one outcome for the next, and its first step in your calendar before Monday arrives.\n\nComment “RESET” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Ты не успеваешь, потому что твоя неделя принадлежит всем остальным.\n\nТы всю неделю отвечаешь, чинишь, даёшь результат и включаешься, а та единственная вещь, которая изменила бы твою собственную жизнь, снова переносится на следующую неделю. Делай так год, и это перестанет быть загруженным периодом. Это станет тем, как ты живёшь.\n\nРитуал воскресной перезагрузки занимает десять минут: один урок с прошлой недели, один результат для следующей и его первый шаг в твоём календаре ещё до прихода понедельника.\n\nНапиши в комментариях «RESET», и мы отправим его тебе.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год, которые мы ставим вместе и к которым идём с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "STOP",
+   "key": "idea261228-143026-72",
+   "en": "Every time you say yes to something you don’t want, you say no to something you do.\n\nYou’ve become the one who always manages: the extra meeting, the favour, the thing nobody else picked up. It looks like generosity. It feels like disappearing from your own calendar.\n\nYour Personal Stop-Doing List helps you find the one demand that costs you most and plan how to reduce or renegotiate it.\n\nComment “STOP” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Каждый раз, говоря «да» тому, чего не хочешь, ты говоришь «нет» тому, чего хочешь.\n\nТы стала той, кто всегда справится: лишняя встреча, услуга, дело, которое больше никто не взял. Выглядит как щедрость. А чувствуется так, будто ты исчезаешь из собственного календаря.\n\nЛичный список «Больше не делаю» поможет найти одно обязательство, которое стоит тебе дороже всего, и продумать, как его сократить или обсудить заново.\n\nНапиши STOP в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "CLEAR",
+   "key": "idea261228-143024-73",
+   "en": "You finally stop, and your mind starts the list: the message you owe, the appointment you haven’t booked, the decision you keep circling. You carry it through dinner, into bed and back into the morning. No wonder there’s no space left for your own plans.\n\nThe Mental Clutter Cleanout gets all of it out of your head and onto paper, then turns the one item that matters into a next step with a time.\n\nComment “CLEAR” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Ты наконец останавливаешься, и голова заводит список: сообщение, на которое не ответила, запись, которую не сделала, решение, вокруг которого ходишь кругами. Ты несёшь это через ужин, в постель и снова в утро. Неудивительно, что для твоих планов не остаётся места.\n\n«Уборка в голове» переносит всё это из головы на бумагу, а потом превращает одно важное дело в следующий шаг с конкретным временем.\n\nНапиши CLEAR в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "ENERGY",
+   "key": "idea261228-143020-20",
+   "en": "You’re not lazy. You’re empty.\n\nYou spend the day being useful to everyone, and by the time it’s your turn there is nothing left to spend. So the evening goes to the sofa, the guilt arrives on schedule, and your own plans move one more day into the future.\n\nThe Energy Audit takes one ordinary day and shows you two things: the moment that drains you most and the one that gives something back. Then you change one thing.\n\nComment “ENERGY” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Ты не ленивая. Ты пустая.\n\nВесь день ты нужна всем, а когда приходит твоя очередь, тратить уже нечего. Вечер уходит на диван, вина приходит по расписанию, а твои планы сдвигаются ещё на день.\n\n«Аудит энергии» берёт один обычный день и показывает две вещи: момент, который выматывает тебя сильнее всего, и тот, который что-то возвращает. А потом ты меняешь что-то одно.\n\nНапиши ENERGY в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "OUTGROWN",
+   "key": "idea261228-143017-52",
+   "en": "The hardest situations to leave are the ones that are fine.\n\nNo crisis, nobody to blame, a life other people would want. Just a growing sense that you’ve become bigger than the space you’re in, and guilt for even thinking it. So you wait for a clear sign, and the years pass without one.\n\nThe “I’ve Outgrown This” Checklist doesn’t tell you to leave. It helps you look at the pattern honestly: what still fits, what doesn’t, and what could change before you make a big decision.\n\nComment “OUTGROWN” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Труднее всего уйти оттуда, где всё нормально.\n\nКризиса нет, винить некого, такой жизни кто-то бы позавидовал. Просто растёт ощущение, что ты стала больше места, в котором находишься, и вина за саму эту мысль. Поэтому ты ждёшь ясного знака, а годы идут без него.\n\nЧек-лист «Я из этого выросла» не говорит тебе уходить. Он помогает честно посмотреть на картину: что ещё подходит, что уже нет и что можно изменить до большого решения.\n\nНапиши OUTGROWN в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "VALUES",
+   "key": "idea261228-143014-78",
+   "en": "If someone followed you for a week, what would they say you value?\n\nThey’d answer from your calendar: work, being reachable, keeping everyone comfortable. Rest wouldn’t come up. Neither would courage. That’s how your days end up full while very little in them feels like you.\n\nIt gets heavier when two things you care about pull in opposite directions. You try to honour both, choose neither and carry the guilt for each.\n\nAbout fifteen minutes on paper give you three guiding values, one of them in your own words, one small action for this week and a clear answer for the moment two of them collide.\n\nComment “VALUES” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Если бы кто-то неделю ходил за тобой, что бы он назвал твоими ценностями?\n\nОн ответил бы по календарю: работа, всегда быть на связи, чтобы всем было удобно. Отдыха бы там не было. Смелости тоже. Так дни оказываются полными, а твоего в них почти ничего.\n\nТяжелее, когда две важные для тебя вещи тянут в разные стороны. Ты пытаешься сохранить обе, не выбираешь ни одну и чувствуешь вину за каждую.\n\nМинут пятнадцать на бумаге дают три главные ценности, одну из них твоими словами, одно маленькое действие на эту неделю и ясный ответ на момент, когда две из них столкнутся.\n\nНапиши VALUES в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · про боль",
+   "t": "FUTURE",
+   "key": "idea261228-143009-21",
+   "en": "You’ve met her a hundred times in your head: the woman who says it in the meeting without rehearsing the sentence three times.\n\nThen the real moment arrives and you watch yourself do the old thing. You wait for better wording. You let it pass. At night you replay it and promise that next time will be different. Knowing precisely who you want to be and reacting the same way anyway is its own kind of tired.\n\nMeet Your Future Self takes about 15 minutes: one ordinary situation, the obstacle that usually stops you and one if-then response for the next time it shows up.\n\nComment “FUTURE” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Ты сто раз встречала её у себя в голове: женщину, которая говорит это на встрече, не отрепетировав фразу трижды.\n\nА потом наступает настоящий момент, и ты смотришь, как делаешь по-старому. Ждёшь формулировку получше. Упускаешь момент. Ночью прокручиваешь всё заново и обещаешь, что в следующий раз будет иначе. Точно знать, кем хочешь быть, и всё равно реагировать так же: это отдельный вид усталости.\n\nУпражнение «Познакомься с собой из будущего» занимает около 15 минут: одна обычная ситуация, препятствие, которое обычно тебя останавливает, и один ответ «если - то» на следующий раз.\n\nНапиши FUTURE в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "PROMISE",
+   "key": "idea261229-144259-99",
+   "en": "Willpower was never the problem.\n\nYou’ve tried harder, started over on Mondays and blamed yourself every time it fell apart. Researchers keep finding that wanting it badly isn’t enough, and that a concrete plan is what raises the odds.\n\nThis worksheet builds one promise the way the studies suggest: one small action, one cue that already exists in your day, and a fallback for the days that go wrong.\n\nComment “PROMISE” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.\n\nSources: Bandura (1997); Gollwitzer & Sheeran (2006); Lally et al. (2009).",
+   "ru": "Проблема никогда не была в силе воли.\n\nТы старалась сильнее, начинала заново по понедельникам и винила себя каждый раз, когда всё рушилось. Исследователи снова и снова выясняют: одного сильного желания недостаточно, и именно конкретный план повышает шансы.\n\nЭтот воркшит формирует одно обещание так, как советуют исследования: одно маленькое действие, один триггер, который уже есть в твоём дне, и запасной вариант на дни, когда всё идёт не так.\n\nНапиши «PROMISE» в комментариях, и мы отправим его тебе.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год, которые мы ставим вместе и к которым идём с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее.\n\nИсточники: Bandura (1997); Gollwitzer & Sheeran (2006); Lally et al. (2009)."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "CONFIDENCE",
+   "key": "idea261229-144305-46",
+   "en": "Your memory isn’t neutral.\n\nIt files a critical comment under “important” and a win under “luck”. That’s why you can deliver for years and still feel one mistake away from being found out. Studies describe this pattern in women and men alike.\n\nThe fix is unglamorous: write the evidence down. The Confidence Evidence Book captures one real example at a time, what you did and the skill behind it.\n\nComment “CONFIDENCE” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Твоя память не нейтральна.\n\nКритику она кладёт в папку «важное», а победу в папку «повезло». Поэтому можно годами показывать результат и всё равно чувствовать, что до разоблачения одна ошибка. Исследования описывают это и у женщин, и у мужчин.\n\nРешение скучное: записывать доказательства. «Книга доказательств уверенности» собирает по одному реальному примеру: что ты сделала и какой навык за этим стоит.\n\nНапиши CONFIDENCE в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "RESET",
+   "key": "idea261229-144310-54",
+   "en": "Your Sunday plan didn’t fail because you lack discipline.\n\nIt failed because it assumed a week with no surprises, and because the urgent beats the important almost every time you choose in the moment. Researchers have measured both, and the second one grows the busier you feel.\n\nThe Sunday Reset Ritual takes ten minutes: one lesson from last week, one outcome for the next, and its first step in your calendar before Monday decides for you.\n\nComment “RESET” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Воскресный план провалился не потому, что тебе не хватает дисциплины.\n\nОн провалился, потому что рассчитывал на неделю без сюрпризов, и потому что срочное побеждает важное почти каждый раз, когда выбираешь на ходу. Исследователи измерили и то и другое, и второе тем сильнее, чем больше ты чувствуешь себя занятой.\n\nВоскресный ритуал занимает десять минут: один урок прошлой недели, один результат на следующую и его первый шаг в календаре, пока понедельник не решил за тебя.\n\nНапиши RESET в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "STOP",
+   "key": "idea261229-144314-43",
+   "en": "Your full calendar is predictable.\n\nResearchers have shown that we promise future time away because it looks empty from here, that women get asked more often for work nobody is promoted for, and that a “no” costs far less than we fear.\n\nYour Personal Stop-Doing List helps you find the one demand that costs you most and plan how to reduce or renegotiate it.\n\nComment “STOP” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Твой забитый календарь предсказуем.\n\nИсследователи показали: мы раздаём будущее время, потому что отсюда оно кажется пустым; женщин чаще просят о работе, за которую не повышают; а «нет» обходится гораздо дешевле, чем мы боимся.\n\nЛичный список «Больше не делаю» поможет найти одно обязательство, которое стоит тебе дороже всего, и продумать, как его сократить или обсудить заново.\n\nНапиши STOP в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "CLEAR",
+   "key": "idea261229-144319-22",
+   "en": "Your head is full because your brain refuses to drop anything unfinished.\n\nResearchers found that open goals keep interrupting you until they have a plan, and that the plan alone is enough to quiet them. A sleep-lab study saw the same at bedtime: people with a specific to-do list on paper drifted off sooner.\n\nThe Mental Clutter Cleanout does exactly that: everything out of your head, then one item turned into a next step with a time.\n\nComment “CLEAR” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Твоя голова переполнена, потому что мозг отказывается отпускать что-либо незавершённое.\n\nИсследователи выяснили, что открытые цели продолжают тебя отвлекать, пока у них нет плана, и что одного плана достаточно, чтобы их успокоить. Исследование в лаборатории сна показало то же самое перед сном: люди с конкретным списком дел на бумаге засыпали быстрее.\n\n«Разбор ментального хлама» делает именно это: выгружаешь всё из головы, а потом превращаешь один пункт в следующий шаг с конкретным временем.\n\nНапиши «CLEAR» в комментариях, и мы отправим его тебе.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год, которые мы ставим вместе и к которым идём с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "ENERGY",
+   "key": "idea261229-144325-17",
+   "en": "Being tired in the evening says nothing about your character.\n\nResearchers describe a paradox: recovery works worst under high stress, exactly when it’s needed. Studies also tie mentally switching off after work to less exhaustion and better sleep.\n\nThe Energy Audit takes one ordinary day and shows you the moment that drains you most and the one that gives something back. Then you change one thing.\n\nComment “ENERGY” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Вечерняя усталость ничего не говорит о твоём характере.\n\nИсследователи описывают парадокс: восстановление хуже всего работает при сильном стрессе, ровно тогда, когда оно нужно. А умение мысленно отключаться после работы связано с меньшим истощением и лучшим сном.\n\n«Аудит энергии» берёт один обычный день и показывает момент, который выматывает тебя сильнее всего, и тот, который что-то возвращает. А потом ты меняешь что-то одно.\n\nНапиши ENERGY в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "OUTGROWN",
+   "key": "idea261229-165649-29",
+   "en": "Your doubt may be more reliable than your comfort.\n\nDecades of experiments show how strongly we cling to what we already have, and a large study adds that we misjudge how much we ourselves will change. Neither means you should walk away. Both mean the question deserves a proper look.\n\nThe “I’ve Outgrown This” Checklist gives you that look: what still fits, what doesn’t, and what could change before you make a big decision.\n\nComment “OUTGROWN” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Твоему сомнению, возможно, стоит верить больше, чем твоему комфорту.\n\nДесятилетия экспериментов показывают, как крепко мы держимся за то, что уже есть, а большое исследование добавляет: мы плохо угадываем, насколько изменимся сами. Ни то ни другое не значит, что надо уходить. И то и другое значит, что вопрос стоит рассмотреть как следует.\n\nЧек-лист «Я из этого выросла» помогает это сделать: что ещё подходит, что уже нет и что можно изменить до большого решения.\n\nНапиши OUTGROWN в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "VALUES",
+   "key": "idea261229-165659-26",
+   "en": "You already live by a ranking of values. You’ve just never seen it written down.\n\nPsychologist Shalom Schwartz describes values as a system, a map checked in 82 countries. Certain values reinforce each other, others compete, and your personal order steers what you do. Person to person, that order varies widely, and a collision between two of your values is usually the first time you notice it.\n\nThe Personal Values Finder brings that collision forward on purpose: three guiding values, one in your own words, one small action this week and the trade-off you accept when two compete.\n\nOne honest note: Schwartz’s work explains how values operate. Nobody has shown that three words on paper improve every decision, and we chose the list and the limit of three ourselves.\n\nComment “VALUES” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Ты уже живёшь по своему порядку ценностей. Просто никогда не видела его на бумаге.\n\nПсихолог Шалом Шварц описывает ценности как систему, карту, проверенную в 82 странах. Одни ценности усиливают друг друга, другие соперничают, а твой личный порядок направляет то, что ты делаешь. У разных людей он сильно отличается, и обычно ты замечаешь его впервые, когда две твои ценности сталкиваются.\n\nПомощник по личным ценностям специально устраивает это столкновение заранее: три главные ценности, одна твоими словами, одно маленькое действие на этой неделе и то, чем ты согласна поступиться, когда две из них соперничают.\n\nЧестная оговорка: работа Шварца объясняет, как устроены ценности. Никто не доказал, что три слова на бумаге улучшают каждое решение, а список и ограничение до трёх мы выбрали сами.\n\nНапиши VALUES в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Пост с материалом · научный",
+   "t": "FUTURE",
+   "key": "idea261229-170420-81",
+   "en": "Picturing the woman you want to become is popular advice. On its own, the research says, it can work against you.\n\nIn four experiments, people who only pictured an ideal future had less energy afterwards than the comparison groups. What works better is less glamorous: naming the obstacle that usually stops you and deciding in advance how you’ll answer it. Across 21 studies with 15,907 participants, that combination helped people reach their goals; the effect was small to medium, and publication bias may make it look bigger than it is. A person guiding the exercise produced a stronger effect than a document alone.\n\nMeet Your Future Self walks you through it in about 15 minutes: one ordinary situation, one obstacle, one if-then response.\n\nOne honest note: you get a response you can practise, with no guarantee about your future. Your circumstances still count: money, opportunity, the people around you.\n\nComment “FUTURE” and we’ll send it to you.\n\nP.S. On January 16, we kick off the New Me Challenge: goals for 2027, set together and pursued with accountability partners.\n\nFor women who don’t settle.",
+   "ru": "Представлять женщину, которой хочешь стать: популярный совет. Но сам по себе, говорят исследования, он может работать против тебя.\n\nВ четырёх экспериментах у людей, которые только представляли идеальное будущее, потом было меньше энергии, чем у групп сравнения. Лучше работает менее красивое: назвать препятствие, которое обычно тебя останавливает, и заранее решить, как ты на него ответишь. В 21 исследовании с 15 907 участниками такое сочетание помогало людям достигать целей; эффект от небольшого до среднего, и из-за публикационного смещения он может казаться больше, чем есть. Когда упражнение вёл человек, эффект был сильнее, чем от одного документа.\n\nУпражнение «Познакомься с собой из будущего» проведёт тебя через это примерно за 15 минут: одна обычная ситуация, одно препятствие, один ответ «если - то».\n\nЧестная оговорка: ты получишь ответ, который можно тренировать, но без гарантий про будущее. Обстоятельства всё ещё важны: деньги, возможности, люди вокруг.\n\nНапиши FUTURE в комментариях, и мы пришлём материал.\n\nP.S. 16 января мы запускаем New Me Challenge: цели на 2027 год ставим вместе и идём к ним с accountability-партнёрами.\n\nДля женщин, которые не соглашаются на меньшее."
+  },
+  {
+   "g": "Закреплённый пост",
+   "t": "12 TOOLS",
+   "key": "idea261228-143040-27",
+   "en": "Consider this your starter kit for the life you actually want.\n\n12 tools that will transform your life, yours for one comment. Swipe, pick your word and drop it below.\n\nFor women who don’t settle.",
+   "ru": "Считай это своим стартовым набором для жизни, которой ты правда хочешь.\n\n12 инструментов, которые изменят твою жизнь: они твои за один комментарий. Листай, выбирай своё слово и оставляй его внизу.\n\nДля женщин, которые не соглашаются на меньшее."
+  }
+ ]
+}
