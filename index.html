@@ -485,7 +485,7 @@ html:not([lang=en]) .en-only{display:none!important}
   <div class="gerr" id="gErr"></div><button class="btn primary" type="submit">Войти</button>
 </form></div>
 
-<script src="i18n/en.js?v=5"></script>
+<script src="i18n/en.js?v=6"></script>
 <script src="i18n/i18n.js?v=2"></script>
 <script>
 /* ===== Настройки ===== */
@@ -580,6 +580,8 @@ function splitScript(v){ const i = String(v||'').indexOf(YAP_SEP.trim()); if (i 
   return {script: String(v).slice(0, i).replace(/\s+$/, ''), yap: String(v).slice(i + YAP_SEP.trim().length).replace(/^\s+/, '')}; }
 function joinScript(script, yap){ script = script.replace(/\s+$/, ''); yap = (yap||'').trim(); return yap ? script + YAP_SEP + yap : script; }
 // У старых сценариев ссылка на референс записана в «Заметках к съёмке» — показываем её в колонке «Референс»
+const USED_RE = /^ОТРАБОТАНО: .*$/m;
+const offPath = it => it.defect || it.used;   // не считаем в этапах
 function prep(list){
   list.forEach(it => {
     if (it.stage === 'ready') it.stage = 'edited';
@@ -588,6 +590,8 @@ function prep(list){
     { const pm = String(it.reelLabel || '').match(/^Пост\s+—\s+(.+?)(?:\s*\((?!data\)|pain\)).*)?$/); if (pm) it.title = pm[1].trim(); }
     // Брак: ролик снят/смонтирован, но выкладывать нельзя — нужна пересъёмка (пишется в «Заметках к съёмке»)
     it.defect = /брак|переснять/i.test(String(it.remarks || ''));
+    // 30.12: из идеи уже сделан пост или ролик. Пометка живёт в поле «заметка» строкой «ОТРАБОТАНО: …», в таблице этап остаётся «Идея»
+    it.used = it.stage === 'idea' && !it.defect && USED_RE.test(String(it.note || ''));
     if (!it.url && it.remarks) { const m = String(it.remarks).match(/https?:\/\/[^\s)»"]*(instagram|tiktok|youtu)[^\s)»"]*/i); if (m) { it.url = m[0]; it.urlFromRemarks = true; } }
   });
   return list;
@@ -606,7 +610,8 @@ function match(it){
   if (typeFilter && typeOf(it) !== typeFilter) return false;
   if (brandFilter === 'none' ? !!it.brand : brandFilter && it.brand !== brandFilter) return false;
   if (stageFilter === 'defect') { if (!it.defect) return false; }
-  else if (stageFilter && (it.stage !== stageFilter || it.defect)) return false;
+  else if (stageFilter === 'used') { if (!it.used) return false; }
+  else if (stageFilter && (it.stage !== stageFilter || offPath(it))) return false;
   if (!query) return true;
   const hay = I18N.hay([it.title,it.script,it.caption,it.refCaption,it.remarks,it.transcript,it.reelLabel,it.who,it.note,it.num,it.url]).toLowerCase();
   return query.split(/\s+/).every(w => hay.includes(w));
@@ -614,20 +619,22 @@ function match(it){
 // Сверху вниз по пути: идеи → сценарии → на съёмку → снято → смонтировано → выложено, в самом низу брак.
 // Внутри этапа: свежие идеи сверху, остальное по номеру строки.
 function order(list){
-  return list.slice().sort((a,b) => (a.defect - b.defect) || (SI[a.stage] - SI[b.stage]) ||
+  return list.slice().sort((a,b) => (a.defect - b.defect) || (!!a.used - !!b.used) || (SI[a.stage] - SI[b.stage]) ||
     (b.kind==='idea') - (a.kind==='idea') || (a.kind==='idea' && b.kind==='idea' ? String(b.key).localeCompare(String(a.key)) : a.row - b.row));
 }
-const groupOf = it => it.defect ? 'defect' : it.stage;
+const groupOf = it => it.defect ? 'defect' : it.used ? 'used' : it.stage;
 
 function renderBar(){
-  const c = id => items.filter(i=>i.stage===id && !i.defect).length;
-  const nd = items.filter(i=>i.defect).length;
+  const c = id => items.filter(i=>i.stage===id && !offPath(i)).length;
+  const nd = items.filter(i=>i.defect).length, nu = items.filter(i=>i.used).length;
+  const inStage = i => stageFilter==='defect' ? i.defect : stageFilter==='used' ? i.used : (!stageFilter||i.stage===stageFilter)&&!offPath(i);
   $('#bar').innerHTML =
     `<button class="filt ${stageFilter===''?'on':''}" data-s="">Все<b>${items.length}</b></button>` +
     STAGES.map(s=>`<button class="filt ${stageFilter===s.id?'on':''}" data-s="${s.id}" title="${s.hint}"><span class="sw" style="background:${s.bar}"></span>${s.name}${['shot','edited'].includes(s.id)?`<i>· ${s.hint}</i>`:''}<b>${c(s.id)}</b></button>`).join('') +
+    (nu ? `<button class="filt ${stageFilter==='used'?'on':''}" data-s="used" title="из идеи уже сделан пост или ролик"><span class="sw" style="background:#B9B4AA"></span>Отработанные идеи<b>${nu}</b></button>` : '') +
     (nd ? `<button class="filt ${stageFilter==='defect'?'on':''}" data-s="defect" title="брак — переснять, не выкладывать"><span class="sw" style="background:#C0504D"></span>Брак<b>${nd}</b></button>` : '') +
-    (stageFilter!=='defect' ? `<span class="types">${[{id:'',name:'Все типы'}].concat(TYPES).map(t=>`<button class="filt tf ${typeFilter===t.id?'on':''}" data-t="${t.id}">${t.name}<b>${(t.id?items.filter(i=>typeOf(i)===t.id):items).filter(i=>(!stageFilter||i.stage===stageFilter)&&!i.defect).length}</b></button>`).join('')}</span>` : '') +
-    `<span class="types">${[{id:'',name:'Все бренды'}].concat(BRANDS, [{id:'none',name:'Без бренда'}]).map(b=>`<button class="filt bf ${brandFilter===b.id?'on':''}" data-b="${b.id}">${b.name}<b>${items.filter(i=>(!b.id||(b.id==='none'?!i.brand:i.brand===b.id))&&(stageFilter==='defect'?i.defect:(!stageFilter||i.stage===stageFilter)&&!i.defect)&&(!typeFilter||typeOf(i)===typeFilter)).length}</b></button>`).join('')}</span>` +
+    (stageFilter!=='defect' ? `<span class="types">${[{id:'',name:'Все типы'}].concat(TYPES).map(t=>`<button class="filt tf ${typeFilter===t.id?'on':''}" data-t="${t.id}">${t.name}<b>${(t.id?items.filter(i=>typeOf(i)===t.id):items).filter(inStage).length}</b></button>`).join('')}</span>` : '') +
+    `<span class="types">${[{id:'',name:'Все бренды'}].concat(BRANDS, [{id:'none',name:'Без бренда'}]).map(b=>`<button class="filt bf ${brandFilter===b.id?'on':''}" data-b="${b.id}">${b.name}<b>${items.filter(i=>(!b.id||(b.id==='none'?!i.brand:i.brand===b.id))&&inStage(i)&&(!typeFilter||typeOf(i)===typeFilter)).length}</b></button>`).join('')}</span>` +
     `<span class="status"><span><span class="dot"></span>Синхронизировано с таблицей</span>${SHEET_URL?`<a href="${esc(SHEET_URL)}" target="_blank" rel="noopener">Открыть таблицу ↗</a>`:''}</span>`;
   $('#bar').querySelectorAll('.filt:not(.tf):not(.bf)').forEach(b => b.onclick = () => { stageFilter = b.dataset.s; if (stageFilter === 'defect') typeFilter = ''; render(); });
   $('#bar').querySelectorAll('.filt.tf').forEach(b => b.onclick = () => { typeFilter = b.dataset.t; render(); });
@@ -799,7 +806,7 @@ function renderPipe(){
   let lastGroup = null;
   const counts = {}; list.forEach(it => counts[groupOf(it)] = (counts[groupOf(it)]||0) + 1);
   const rows = list.map(it => {
-    const g = groupOf(it), st = it.defect ? null : STAGES[SI[it.stage]];
+    const g = groupOf(it), st = it.defect ? null : it.used ? {bar:'#B9B4AA', name:'Отработанные идеи', hint:'пост или ролик уже сделан'} : STAGES[SI[it.stage]];
     const head = g === lastGroup ? '' : `<tr class="grp"><td colspan="7"><span class="sw" style="background:${st ? st.bar : '#C0504D'}"></span>${st ? st.name : '⚠️ Брак — переснять'}<span class="muted"> · ${st ? st.hint : 'не выкладывать'} · ${counts[g]}</span></td></tr>`;
     lastGroup = g;
     return head + rowHTML(it);
@@ -836,9 +843,9 @@ function renderPipe(){
          <div class="metrics-mini">${[['views','👁'],['likes','♡'],['comments','💬'],['shares','↗']].map(([f,l])=>`<span>${l} <b>${it[f]!=null?fmt(it[f]):'—'}</b></span>`).join('')}</div>`
       : none();
     const cls = (has, stageIdx) => (has ? '' : 'empty') + (k(it) === stageIdx ? ' cur' : '');
-    const nx = STAGES[k(it)].next;
+    const nx = it.used ? '' : STAGES[k(it)].next;
     return `<tr data-key="${it.key}" class="tinted" style="--row:${rowColor(it)}">
-      <td><span class="stage ${it.stage}">${STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${brandBadge(it)}${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
+      <td><span class="stage ${it.used?'':it.stage}">${it.used?'Отработана':STAGES[k(it)].name}</span> <span class="tbadge">${TYPES.find(t=>t.id===typeOf(it)).one}</span>${brandBadge(it)}${it.reelNo?` <span class="muted">Ролик ${it.reelNo}</span>`:''}
           <div class="idea-t"${tp ? '' : titleAttr(it)}>${esc(tp ? tp.text.slice(0, 120) : it.title)}</div>${refMetrics(it)}<div class="muted">строка ${it.row}${it.approved?' · ✓ Дарья':''} · <button class="rowlink" data-link="${it.key}" title="Скопировать ссылку на эту карточку">🔗 ссылка</button></div>${it.defect?'<span class="defect">⚠️ брак — переснять, не выкладывать</span>':''}${prog(it)}${nx && !it.defect?`<button class="nextbtn" data-next="${it.key}">${nx}</button>`:''}${k(it)>0?` <button class="nextbtn back" data-back="${it.key}" title="Вернуть на этап «${STAGES[k(it)-1].name}»">← ${STAGES[k(it)-1].name}</button>`:''}</td>
       ${cell(idea, cls(it.url||it.note, 0) + ' refcell')}
       ${cell(tr, cls(it.transcript, 0))}
@@ -859,6 +866,12 @@ function renderPipe(){
 }
 
 /* ===== Карточка: весь путь одной идеи ===== */
+async function toggleUsed(it){
+  const prev = it.note || '', was = it.used;
+  it.note = was ? prev.replace(USED_RE, '').trim() : ('ОТРАБОТАНО: уже сделано\n' + prev).trim(); it.used = !was; render(); openCard(it.key);
+  try { await api({action:'updateCard', card: it.key, fields: {note: it.note}}); toast(it.used ? 'Убрано в отработанные идеи' : 'Возвращено в идеи'); }
+  catch(e){ it.note = prev; it.used = was; render(); openCard(it.key); toast('Ошибка: ' + e.message); }
+}
 function openCard(key){
   const it = items.find(i => i.key === key); if (!it) return;
   if (cardHash() !== key) { LINKED = ''; } history.replaceState(null, '', '#card=' + encodeURIComponent(key)); $('#dLink').hidden = false; $('#dLink').onclick = () => copyCardLink(key);
@@ -868,7 +881,7 @@ function openCard(key){
   const sec = (n, h, inner) => `<div class="sec"><h4><span class="n">${n}</span>${h}</h4>${inner}</div>`;
   const txt = (s, attr='') => s ? `<div class="txt"${attr}>${esc(s)}</div>` : '<div class="muted">—</div>';
   const nx = STAGES[cur].next;
-  let html = `<div class="stepper">${steps}</div>${nx && !it.defect?`<div style="margin:10px 0"><button class="nextbtn big" id="dNext">${nx}</button></div>`:''}${it.defect?'<div class="defect" style="margin:6px 0">⚠️ Брак — переснять, не выкладывать (см. заметки к съёмке)</div>':''}<div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
+  let html = `<div class="stepper">${steps}</div>${nx && !offPath(it)?`<div style="margin:10px 0"><button class="nextbtn big" id="dNext">${nx}</button></div>`:''}${it.stage==='idea' && !it.defect?`<div style="margin:8px 0"><button class="rowlink" id="dUsed">${it.used?'Вернуть в идеи':'Убрать в отработанные'}</button></div>`:''}${it.defect?'<div class="defect" style="margin:6px 0">⚠️ Брак — переснять, не выкладывать (см. заметки к съёмке)</div>':''}<div class="muted">Строка ${it.row} в таблице${SHEET_URL?` · <a href="${esc(SHEET_URL)}#gid=0&range=A${it.row}" target="_blank" rel="noopener">открыть ↗</a>`:''}</div>`;
   const five = sec(5, 'Готовый ролик', ((POSTS[it.key]||[]).length ? igPost(it.key) : '') + (it.reelDrive ? `<a href="${esc(it.reelDrive)}" target="_blank" rel="noopener">📁 ${esc(it.reelLabel)}</a>` : it.reelLabel ? txt(it.reelLabel) : ((POSTS[it.key]||[]).length ? '' : '<div class="muted">Пока нет</div>')));
   const top5 = LINKED === key && (POSTS[key]||[]).length > 0; if (top5) html += five;
   html += sec(1, 'Референс', refMetrics(it) +
@@ -903,6 +916,7 @@ function openCard(key){
   html += sec(6, 'Выложено', (it.postedUrl?`<div class="links" style="margin-bottom:10px"><a href="${esc(it.postedUrl)}" target="_blank" rel="noopener">Открыть рилс ↗</a></div>`:'') +
     (it.stage==='posted' ? `<div class="metrics">${m}</div>` + (it.postedDate?`<div class="muted" style="margin-top:8px">Вышел ${esc(it.postedDate)}</div>`:'') : '<div class="muted">Ещё не выложено</div>'));
   $('#dBody').innerHTML = html;
+  if ($('#dUsed')) $('#dUsed').onclick = () => toggleUsed(it);
   $('#dBody').querySelectorAll('.step').forEach(b => b.onclick = () => moveTo(it, b.dataset.stage));
   if ($('#dNext')) $('#dNext').onclick = e => goNext(it.key, e.currentTarget);
   $('#edBrand').onchange = async e => {   // 22.12: бренд сохраняется сразу
