@@ -1340,7 +1340,7 @@ let CAPS = null, capsLoading = false;
 function renderCaptions(){
   const box = $('#captionsView');
   if (!CAPS) { box.innerHTML = '<div class="loading">Загрузка подписей…</div>';
-    if (!capsLoading) { capsLoading = true; fetch('captions/index.json?v=1').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { CAPS = j; if (VIEW === 'captions') renderCaptions(); })
+    if (!capsLoading) { capsLoading = true; fetch('captions/index.json?v=2').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { CAPS = j; if (VIEW === 'captions') renderCaptions(); })
       .catch(() => { box.innerHTML = '<div class="empty">Подписи не загрузились, обновите страницу</div>'; }).finally(() => { capsLoading = false; }); }
     return; }
   const hit = (...t) => !query || query.split(/\s+/).every(w => I18N.hay(t).toLowerCase().includes(w));
